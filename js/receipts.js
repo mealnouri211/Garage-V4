@@ -85,7 +85,7 @@
     return { body: m.querySelector('.rcdlg__body'), close };
   }
   const errText = (ex) => T('err_' + ((ex && ex.code) || 'generic'));
-  const linkRow = (r) => `<div class="btn-row"><a class="btn btn--gold" target="_blank" rel="noopener" href="${url(r.no, 'customer')}">${T('rc_open_customer')}</a>${HW.api.ownerOk() ? `<a class="btn btn--ghost" target="_blank" rel="noopener" href="${url(r.no, 'owner')}">${T('rc_open_owner')}</a>` : ''}</div>`;
+  const linkRow = (r) => `<div class="btn-row"><a class="btn btn--gold" target="_blank" rel="opener" href="${url(r.no, 'customer')}">${T('rc_open_customer')}</a>${HW.api.ownerOk() ? `<a class="btn btn--ghost" target="_blank" rel="opener" href="${url(r.no, 'owner')}">${T('rc_open_owner')}</a>` : ''}</div>`;
 
   /* The lines of an order as they will appear on the receipt (items + approved extras). */
   function orderLines(j) {

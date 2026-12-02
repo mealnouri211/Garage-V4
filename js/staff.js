@@ -75,7 +75,7 @@
   /* Payment: take it and issue the receipt, or open the receipt that was already issued. */
   function payBtn(j) {
     const r = S.receipts.find((x) => x.jobId === j.id && !x.void);
-    if (r) return `<a class="btn btn--ghost" target="_blank" rel="noopener" href="${HW.receipts.url(r.no, 'customer')}">${HW.t('rc_copy_customer')} · <span dir="ltr">${esc(r.no)}</span></a>`;
+    if (r) return `<a class="btn btn--ghost" target="_blank" rel="opener" href="${HW.receipts.url(r.no, 'customer')}">${HW.t('rc_copy_customer')} · <span dir="ltr">${esc(r.no)}</span></a>`;
     return j.status === 'cancelled' ? '' : `<button class="btn btn--gold" data-act="rc-pay">${HW.t('rc_staff_btn')}</button>`;
   }
   function detailHtml(j) {
