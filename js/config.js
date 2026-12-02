@@ -31,7 +31,10 @@
       closedDates: [],
 
       /* "About us" text shown on the home page (empty for now). Editable in the owner back office. */
-      about: { ar: '', en: '' }
+      about: { ar: '', en: '' },
+
+      /* Printed at the top of every receipt. Editable in the owner back office (Settings > Receipt details). GUESS: fill in the real details. */
+      business: { nameAr: 'هيرو ووركس', nameEn: 'HeroWorks', addressAr: '', addressEn: '', phone: '+965 9740 9444', licence: '', noteAr: 'شكراً لثقتكم بهيرو ووركس.', noteEn: 'Thank you for choosing HeroWorks.' }
     }
   });
 
@@ -41,7 +44,7 @@
   const apply = (ov) => {
     const C = HW.CONFIG;
     Object.keys(ov).forEach((k) => {
-      if (k === 'workHours' || k === 'cameraStreams' || k === 'about') C[k] = { ...C[k], ...ov[k] };
+      if (k === 'workHours' || k === 'cameraStreams' || k === 'about' || k === 'business') C[k] = { ...C[k], ...ov[k] };
       else C[k] = ov[k];
     });
   };

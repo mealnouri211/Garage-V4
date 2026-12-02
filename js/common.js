@@ -192,7 +192,7 @@
 
   function mountLayout() {
     $('#site-header').innerHTML = headerHtml();
-    $('#site-footer').innerHTML = footerHtml();
+    if ($('#site-footer')) $('#site-footer').innerHTML = footerHtml(); // the workshop board has no footer
     $('#langBtn').addEventListener('click', HW.toggleLang);
     $('#themeBtn').addEventListener('click', HW.toggleTheme);
     $('#menuBtn').addEventListener('click', () => $('#nav').classList.toggle('open'));

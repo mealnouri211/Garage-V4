@@ -893,3 +893,11 @@ body.admin-open .fab,body.admin-open .chat-fab,body.admin-open .chat{display:non
 /* the logo is hidden (and the 4:3 frame reserved) until the slideshow/video is drawn, so the page does not jump */
 .hero-custom .hero__logo>img{display:none}
 .hero-custom .hero__logo::before{content:'';display:block;width:min(100%,560px);aspect-ratio:4/3;border-radius:28px;background:var(--bg2)}
+
+/* receipts: take-payment and void dialogs (used by the owner back office and the workshop board) */
+.rcdlg{max-width:460px}
+.rcdlg .qlist{margin:.4rem 0 .8rem}
+.rcdlg .grand{margin:.8rem 0}
+.rcdlg .err{min-height:1.2em;margin:.2rem 0 .6rem}
+.rcdlg__ok{margin:.2rem 0 1rem}
+.danger-solid{background:#b3261e!important;border-color:#b3261e!important;color:#fff!important}

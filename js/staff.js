@@ -2,7 +2,7 @@
    DEMO PIN gate only – see README-v2.md "Going live" for real staff accounts. */
 (() => {
   const HW = window.HW;
-  const S = { tab: 'board', jobs: [], leads: [], open: new Set(), showDone: false, pending: false };
+  const S = { tab: 'board', jobs: [], leads: [], receipts: [], open: new Set(), showDone: false, pending: false };
   const NEXT = { booked: ['received', 'btn_arrived'], received: ['in_progress', 'btn_start'], in_progress: ['qc', 'btn_qc'], qc: ['ready', 'btn_ready'], ready: ['delivered', 'btn_delivered'] };
   const PREV = { received: 'booked', in_progress: 'received', qc: 'in_progress', ready: 'qc', delivered: 'ready' };
   const COLS = ['booked', 'received', 'in_progress', 'qc', 'ready'];
@@ -12,7 +12,7 @@
 
   async function load() {
     if (!HW.api.staffOk()) return;
-    S.jobs = await HW.api.listJobs({ all: true }); S.leads = await HW.api.listLeads();
+    S.jobs = await HW.api.listJobs({ all: true }); S.leads = await HW.api.listLeads(); S.receipts = await HW.api.listReceipts();
   }
   async function act(fn) { try { await fn(); await load(); paint(); } catch (ex) { err(ex); } }
 
@@ -72,6 +72,12 @@
     </article>`;
   }
 
+  /* Payment: take it and issue the receipt, or open the receipt that was already issued. */
+  function payBtn(j) {
+    const r = S.receipts.find((x) => x.jobId === j.id && !x.void);
+    if (r) return `<a class="btn btn--ghost" target="_blank" rel="noopener" href="${HW.receipts.url(r.no, 'customer')}">${HW.t('rc_copy_customer')} · <span dir="ltr">${esc(r.no)}</span></a>`;
+    return j.status === 'cancelled' ? '' : `<button class="btn btn--gold" data-act="rc-pay">${HW.t('rc_staff_btn')}</button>`;
+  }
   function detailHtml(j) {
     return `<div class="sdetail">
       <dl class="facts"><div><dt>${HW.t('customer')}</dt><dd>${esc(j.customer.name)} · <a dir="ltr" href="tel:+${j.customer.phone}">+${j.customer.phone}</a></dd></div>
@@ -89,6 +95,7 @@
         <div class="btn-row"><input class="a-price" type="number" min="0" step="0.5" placeholder="${HW.t('price_kd')}" dir="ltr"><input class="a-min" type="number" min="0" step="5" placeholder="${HW.t('extra_min_ph')}" dir="ltr"><button class="btn btn--gold" data-act="approval">${HW.t('send')}</button></div>
         ${j.approvals.map((a) => `<small class="muted">${esc(a.title)} – ${HW.money(a.price)} – <b>${HW.t(a.status === 'pending' ? 'awaiting' : a.status)}</b></small>`).join('')}</div>
       <div class="btn-row">
+        ${payBtn(j)}
         <a class="btn btn--ghost" href="job.html?id=${j.id}" target="_blank">${HW.t('customer_view')}</a>
         ${PREV[j.status] ? `<button class="btn btn--ghost" data-act="prev">‹ ${HW.t('st_' + PREV[j.status])}</button>` : ''}
         ${j.status !== 'delivered' && j.status !== 'cancelled' ? `<button class="btn btn--ghost danger" data-act="cancel">${HW.t('cancel_booking')}</button>` : ''}</div>
@@ -153,7 +160,7 @@
       <div><dt>${HW.t('hours')}</dt><dd dir="ltr">${C.workHours.start}:00–${C.workHours.end}:00 · ${HW.t('friday')} ${C.workHours.fridayStart}:00</dd></div>
       <div><dt>${HW.t('cameras')}</dt><dd dir="ltr">${Object.entries(C.cameraStreams).map(([k, v]) => `${k}: ${v ? '✔' : 'demo'}`).join(' · ')}</dd></div></dl>
       <p class="muted">${HW.t('set_edit')}</p>
-      <div class="btn-row"><button class="btn btn--ghost" data-act="walkin">${HW.t('walk_in')}</button><button class="btn btn--ghost" data-act="export">${HW.t('export')}</button></div></div>`;
+      <div class="btn-row"><button class="btn btn--ghost" data-act="walkin">${HW.t('walk_in')}</button></div></div>`;
   }
 
   /* ---------- walk-in ---------- */
@@ -241,6 +248,7 @@
       await act(() => HW.api.requestApproval(id, { title, price: card.querySelector('.a-price').value, extraMin: card.querySelector('.a-min').value }));
       HW.toast(HW.t('sent')); return;
     }
+    if (kind === 'rc-pay') { if (job) HW.receipts.payDialog(job, () => load().then(paint)); return; }
     if (kind === 'lead-done') { const l = S.leads.find((x) => x.id === a.closest('[data-lead]').dataset.lead); await act(() => HW.api.setLeadStatus(l.id, l.status === 'new' ? 'done' : 'new')); return; }
     if (kind === 'pr-save') {
       const mult = { ...HW.getMult() }; HW.$$('[data-mult]').forEach((i) => { if (!i.disabled && Number(i.value) > 0) mult[i.dataset.mult] = Number(i.value); });
@@ -249,10 +257,6 @@
     }
     if (kind === 'pr-reset') { if (confirm(HW.t('pr_reset_confirm'))) { HW.setPricing(HW.DEFAULT_MULT, {}); paint(); } return; }
     if (kind === 'walkin') { walkIn(); return; }
-    if (kind === 'export') {
-      const blob = new Blob([JSON.stringify({ jobs: S.jobs, leads: S.leads, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
-      const l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = 'heroworks-export.json'; l.click(); return;
-    }
     if (kind === 'reset-demo') { if (confirm(HW.t('reset_confirm'))) { await act(() => HW.api.resetDemo()); } return; }
     if (kind === 'wipe') { if (confirm(HW.t('wipe_confirm'))) { await act(() => HW.api.wipeAll()); } }
   }

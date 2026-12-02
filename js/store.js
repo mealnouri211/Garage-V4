@@ -9,7 +9,7 @@
 (() => {
   'use strict';
   const HW = window.HW;
-  const K = { users: 'hw3_users', session: 'hw3_session', jobs: 'hw3_jobs', leads: 'hw3_leads', seq: 'hw3_seq', seeded: 'hw3_seeded', staff: 'hw3_staff', owner: 'hw3_owner', ownerSess: 'hw3_ownersess' };
+  const K = { users: 'hw3_users', session: 'hw3_session', jobs: 'hw3_jobs', leads: 'hw3_leads', seq: 'hw3_seq', seeded: 'hw3_seeded', staff: 'hw3_staff', owner: 'hw3_owner', ownerSess: 'hw3_ownersess', receipts: 'hw3_receipts' };
   const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
   const write = (k, v) => {
     try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { const err = new Error('storage_full'); err.code = 'storage_full'; throw err; }
@@ -207,8 +207,82 @@
     }
     return t;
   }
-  async function setPaid(id, paid, method) {
-    return mutate(id, (j) => { j.paid = !!paid; j.paidAt = paid ? nowIso() : null; if (method) j.payment = method; });
+  /* ---------- receipts ----------
+     A receipt is a permanent record: it keeps its own copy of the names, prices and customer details as they were when the customer paid,
+     so later price or catalog changes never alter it. A receipt is never deleted: a wrong one is VOIDED (kept, marked, not counted) and a new one is issued. */
+  const money3 = (n) => Math.round((Number(n) || 0) * 1000) / 1000;
+  const allReceipts = () => read(K.receipts, []);
+  const activeReceipt = (jobId, list = allReceipts()) => list.find((r) => r.jobId === jobId && !r.void) || null;
+  function receiptNo(date) {
+    const y = date.getFullYear(), seq = read(K.seq, {}), key = 'R' + y;
+    seq[key] = (seq[key] || 0) + 1; write(K.seq, seq);
+    return { no: `HW-${y}-${String(seq[key]).padStart(4, '0')}`, year: y, seq: seq[key] };
+  }
+  function receiptLines(j) {
+    const nm = (id) => { const p = HW.findProduct(id); return p ? { ar: p.name.ar, en: p.name.en } : { ar: id, en: id }; };
+    const opts = (it) => { try { const o = HW.selectedOptions(HW.findProduct(it.pid), it.sel) || []; return { ar: o.map((x) => x.o.label.ar).join(' · '), en: o.map((x) => x.o.label.en).join(' · ') }; } catch { return { ar: '', en: '' }; } };
+    const lines = j.items.map((it) => ({ ...nm(it.pid), opts: opts(it), qty: it.qty || 1, amount: money3(it.price) }));
+    (j.approvals || []).filter((a) => a.status === 'approved').forEach((a) => lines.push({ ar: a.title, en: a.title, opts: { ar: '', en: '' }, qty: 1, amount: money3(a.price), extra: true }));
+    return lines;
+  }
+  /* Builds and stores the receipt and marks the order paid. Called with the job list already loaded, so it can be reused when many are created at once. */
+  function writeReceipt(jobs, j, { method, discount = 0, note = '', at = null, by = null }) {
+    const when = at ? new Date(at) : new Date();
+    const lines = receiptLines(j), subtotal = money3(lines.reduce((t, l) => t + l.amount, 0));
+    const disc = Math.min(subtotal, Math.max(0, money3(discount)));
+    const m = ['knet', 'apple', 'deema', 'taly', 'cash'].includes(method) ? method : (j.payment || 'cash');
+    const n = receiptNo(when);
+    const r = {
+      ...n, jobId: j.id, userId: j.userId || null, issuedAt: when.toISOString(), issuedBy: by || (ownerOk() ? 'owner' : 'staff'), method: m,
+      customer: { name: j.customer.name, phone: j.customer.phone }, car: { ar: HW.carName(j.car, 'ar'), en: HW.carName(j.car, 'en') },
+      lines, subtotal, discount: disc, total: money3(subtotal - disc), note: String(note || '').slice(0, 200), internalNote: j.internalNote || '',
+      orderedAt: j.createdAt, deliveredAt: j.deliveredAt || null, bay: j.bay || null, void: null
+    };
+    const list = allReceipts(); list.push(r); write(K.receipts, list);
+    j.paid = true; j.paidAt = r.issuedAt; j.payment = m;
+    return r;
+  }
+  async function issueReceipt(jobId, opts = {}) {
+    needStaff();
+    const jobs = allJobs(), j = jobs.find((x) => x.id === jobId); if (!j) throw fail('not_found');
+    if (activeReceipt(jobId)) throw fail('already_receipted');
+    if (j.status === 'cancelled') throw fail('cancelled_job');
+    const r = writeReceipt(jobs, j, opts); write(K.jobs, jobs); return r;
+  }
+  async function voidReceipt(no, reason) {
+    needOwner();
+    const list = allReceipts(), r = list.find((x) => x.no === no); if (!r) throw fail('not_found');
+    if (r.void) throw fail('already_void');
+    r.void = { at: nowIso(), reason: String(reason || '').trim().slice(0, 200), by: 'owner' }; write(K.receipts, list);
+    const jobs = allJobs(), j = jobs.find((x) => x.id === r.jobId);
+    if (j && !activeReceipt(j.id, list)) { j.paid = false; j.paidAt = null; write(K.jobs, jobs); }
+    return r;
+  }
+  async function listReceipts() { needStaff(); return allReceipts(); }
+  /* A customer may read only their own receipt. */
+  async function getReceipt(no) {
+    const r = allReceipts().find((x) => x.no === no); if (!r) return null;
+    if (staffOk()) return r;
+    const u = await me(); return u && (r.userId === u.id || r.customer.phone === u.phone) ? r : null;
+  }
+  async function getJobReceipt(jobId) {
+    const r = activeReceipt(jobId); if (!r) return null;
+    if (staffOk()) return r;
+    const u = await me(); return u && (r.userId === u.id || r.customer.phone === u.phone) ? r : null;
+  }
+  /* Orders that were already paid before receipts existed (older data, demo history) get a receipt dated when they were paid, oldest first. */
+  function backfillReceipts() {
+    const jobs = allJobs(), have = allReceipts();
+    const todo = jobs.filter((j) => j.paid && j.status !== 'cancelled' && !activeReceipt(j.id, have)).sort((a, b) => new Date(a.paidAt || a.deliveredAt || a.createdAt) - new Date(b.paidAt || b.deliveredAt || b.createdAt));
+    if (!todo.length) return 0;
+    todo.forEach((j) => writeReceipt(jobs, j, { method: j.payment, at: j.paidAt || j.deliveredAt || j.createdAt, by: 'owner' }));
+    write(K.jobs, jobs); return todo.length;
+  }
+  /* Kept for older callers: paying issues a receipt, un-paying voids it. */
+  async function setPaid(id, paid, method, opts = {}) {
+    if (paid) { const r = activeReceipt(id); if (!r) await issueReceipt(id, { method, ...opts }); }
+    else { const r = activeReceipt(id); if (r) await voidReceipt(r.no, opts.reason || 'marked unpaid'); }
+    return allJobs().find((x) => x.id === id);
   }
   async function setInternalNote(id, text) { return mutate(id, (j) => { j.internalNote = String(text || '').slice(0, 1000); }); }
   /* Owner/staff: move a booked appointment to another day or time. */
@@ -336,7 +410,7 @@
   }
   async function seedDemo(force = false) {
     if (!force && (!HW.CONFIG.demoMode || localStorage.getItem(K.seeded))) return false;
-    ['users', 'session', 'jobs', 'leads', 'seq'].forEach((k) => localStorage.removeItem(K[k]));
+    ['users', 'session', 'jobs', 'leads', 'seq', 'receipts'].forEach((k) => localStorage.removeItem(K[k]));
     const demoUser = { id: 'u-demo', name: 'Demo Customer', phone: '96599990001', salt: 'demo', cars: [], createdAt: nowIso() };
     demoUser.hash = await hashPw('demo1234', 'demo');
     demoUser.cars = [HW.makeCar('toyota', 'Camry', 2022), HW.makeCar('toyota', 'Land Cruiser', 2023)];
@@ -395,6 +469,11 @@
       mkJob({ customer: { name: 'Noura', phone: '96599990005' }, car: car('nissan', 'Patrol', 2021), ids: ['wash-nano'], status: 'ready' }),
       /* history, so the owner's reports have something to show */
       mkJob({ user: 'u-demo', customer: { name: 'Demo Customer', phone: '96599990001' }, car: car('toyota', 'Camry', 2022), ids: ['wash-basic'], status: 'delivered', daysAgo: 12, pay: 'cash' }),
+      mkJob({ customer: { name: 'Salem', phone: '96599990007' }, car: car('ford', 'Explorer', 2019), ids: ['thermal-b'], status: 'delivered', daysAgo: 160, pay: 'knet' }),
+      mkJob({ customer: { name: 'Hessa', phone: '96599990008' }, car: car('lexus', 'RX', 2022), ids: ['wash-detail'], status: 'delivered', daysAgo: 95, pay: 'cash' }),
+      mkJob({ customer: { name: 'Jassim', phone: '96599990010' }, car: car('nissan', 'Patrol', 2021), ids: ['oil-jp'], status: 'delivered', daysAgo: 61, pay: 'knet' }),
+      mkJob({ customer: { name: 'Demo Customer', phone: '96599990001' }, user: 'u-demo', car: car('toyota', 'Camry', 2022), ids: ['wash-nano'], status: 'delivered', daysAgo: 38, pay: 'apple' }),
+      mkJob({ customer: { name: 'Fahad', phone: '96599990002' }, car: car('bmw', 'M3', 2021), ids: ['wheels-protect', 'wash-detail'], status: 'delivered', daysAgo: 24, pay: 'knet' }),
       mkJob({ customer: { name: 'Salem', phone: '96599990007' }, car: car('ford', 'Explorer', 2019), ids: ['thermal-b'], status: 'delivered', daysAgo: 9, pay: 'knet' }),
       mkJob({ customer: { name: 'Hessa', phone: '96599990008' }, car: car('lexus', 'RX', 2022), ids: ['ppf-front', 'wash-detail'], status: 'delivered', daysAgo: 7, pay: 'deema' }),
       mkJob({ customer: { name: 'Fahad', phone: '96599990002' }, car: car('bmw', 'M3', 2021), ids: ['polish-hero'], status: 'delivered', daysAgo: 6, pay: 'apple' }),
@@ -406,7 +485,7 @@
     write(K.jobs, jobs);
     const leads = [{ id: nextId('L', 0), createdAt: new Date(now - 30 * MIN).toISOString(), status: 'new', name: 'Abdullah', phone: '96599990006', carText: 'Hyundai Sonata 2019', car: car('hyundai', 'Sonata', 2019), services: ['Wheel Protection – Weighter'], when: 'This week', notes: 'Wants it done before the weekend.', lang: 'en' }];
     write(K.leads, leads);
-    addMockRequests(); localStorage.setItem(K.seeded, '1'); emit();
+    addMockRequests(); backfillReceipts(); localStorage.setItem(K.seeded, '1'); emit();
     return true;
   }
   /* Demo only: six customer requests waiting for the owner's approval, spread over the coming days. Added once per browser (flag hw3_mockreq). */
@@ -439,16 +518,16 @@
     write(K.jobs, jobs); return n;
   }
   async function resetDemo() { needOwner(); localStorage.removeItem(K.seeded); localStorage.removeItem('hw3_mult'); localStorage.removeItem('hw3_prices'); await seedDemo(true); return true; }
-  async function wipeAll() { needOwner(); ['users', 'session', 'jobs', 'leads', 'seq'].forEach((k) => localStorage.removeItem(K[k])); localStorage.setItem(K.seeded, '1'); emit(); }
+  async function wipeAll() { needOwner(); ['users', 'session', 'jobs', 'leads', 'seq', 'receipts'].forEach((k) => localStorage.removeItem(K[k])); localStorage.setItem(K.seeded, '1'); emit(); }
 
-  const SEED_READY = HW.CONFIG.demoMode ? Promise.resolve().then(() => seedDemo()).then(() => { if (!localStorage.getItem('hw3_mockreq') && localStorage.getItem(K.seeded)) { addMockRequests(); emit(); } }) : Promise.resolve();
+  const SEED_READY = (HW.CONFIG.demoMode ? Promise.resolve().then(() => seedDemo()).then(() => { if (!localStorage.getItem('hw3_mockreq') && localStorage.getItem(K.seeded)) { addMockRequests(); emit(); } }) : Promise.resolve()).then(() => { backfillReceipts(); });
 
   HW.STAGES = STAGES; HW.ACTIVE = ACTIVE; HW.OPEN = OPEN;
   HW.jobProgress = jobProgress;
   HW.api = {
     ready: SEED_READY, normPhone, onChange: (f) => { listeners.add(f); return () => listeners.delete(f); },
     register, login, logout, me, saveCar, removeCar,
-    staffOk, staffLogin, staffLogout, ownerOk, ownerLogin, ownerLogout, ownerInfo, changeOwner, listUsers, setPaid, setInternalNote, rescheduleJob, deleteJob, approveJob, declineJob, updateJob,
+    staffOk, staffLogin, staffLogout, ownerOk, ownerLogin, ownerLogout, ownerInfo, changeOwner, listUsers, setPaid, issueReceipt, voidReceipt, listReceipts, getReceipt, getJobReceipt, setInternalNote, rescheduleJob, deleteJob, approveJob, declineJob, updateJob,
     slots, createJob, listJobs, getJob, setStatus, adjustEta, assignBay, setCamera, setCameraConsent, addUpdate, requestApproval, decideApproval, cancelJob,
     addLead, listLeads, setLeadStatus, seedDemo, resetDemo, wipeAll, remainingMin
   };

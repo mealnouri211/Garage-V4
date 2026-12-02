@@ -98,3 +98,21 @@ small.ok,.small.ok,p.ok{color:var(--ok)}
 
 .cxhome .btn-row{margin-top:.9rem}.cxhome .panel>.small{margin-bottom:.2rem}
 .cxrow__a{justify-content:flex-end}
+
+/* sales & receipts tab */
+.rcbar2{justify-content:space-between;align-items:center;gap:.6rem 1rem}
+.rcnav{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.rcnav__l{min-width:10rem;text-align:center}
+.rcexport{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin:1rem 0}
+.rcexport p{margin:.2rem 0 0}
+.hbars--scroll{max-height:22rem;overflow:auto;padding-inline-end:.3rem}
+.hbars__v small{color:var(--muted)}
+.rctable tr.is-void td{color:var(--muted)}
+.rctable tr.is-void td:not(:last-child){text-decoration:line-through;text-decoration-color:rgba(150,150,150,.5)}
+.rctable .pill{text-decoration:none;display:inline-block}
+.rcact{white-space:nowrap}
+.rcact .chipbtn{margin-inline-end:.3rem;display:inline-block}
+
+.rcbar2 .chips{flex-wrap:wrap}
+@media (max-width:640px){.toolbar>input[type=search]{flex:none;width:100%}.rcnav__l{min-width:0;flex:1}}
+@media (max-width:640px){.rcbar2 .chips{flex-wrap:wrap!important;overflow:visible!important;max-width:100%}.rcbar2 .chip{min-height:0;padding:.45rem .9rem}}

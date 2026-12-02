@@ -72,3 +72,18 @@ Sites are not ranked lower because they were built with Claude. Ranking comes fr
 - `sitemap.xml` (56 pages as shipped; the Publish package regenerates it so it also lists products and categories you add) and `robots.txt`. Private pages (login, account, job tracker, cart, checkout, workshop board) are marked `noindex`.
 - The web address used in these files is **https://heroworkskw.com**. If you publish on a different address, replace it in `sitemap.xml`, `robots.txt`, the `<link rel="canonical">` / `og:url` lines in each page, and in `js/common.js` (`HW.setSeo`) and `js/product.js`.
 After you publish: add the site to Google Search Console and submit `sitemap.xml`, and keep your Google Business Profile (Google Maps listing) up to date. That listing matters most for a local garage.
+
+
+## V4.1: receipts and the sales report
+
+- **Receipts.** Taking payment on an order (Orders > the order > Payment > *Take payment & issue receipt*, or the same button on the workshop board) issues a numbered receipt, `HW-2026-0001`, `HW-2026-0002`, ... (restarts each year). Choose the payment method, an optional discount and an optional note for the customer.
+- **Two copies.** `receipt.html` shows the **customer copy** (clean, what the customer gets) and the **owner copy** (internal bar, who issued it, order dates, internal note, customer signature line). The owner copy opens only for a signed-in owner. Print or *Save as PDF* on A4, or choose *Thermal 80 mm* for a receipt printer. Arabic and English.
+- **Customers** see their own receipt on their order page. Nobody else can open it.
+- **A receipt is never deleted.** A wrong one is *voided* (owner only, reason required): it stays in the register marked VOID, is not counted in sales, the order becomes unpaid again, and a new receipt with a new number can be issued.
+- **Sales & receipts tab** (after Orders): Daily / Weekly / Monthly / Yearly with previous / next / date picker, total sales, number of receipts, average, discounts, a breakdown by day (or month for a year) and by payment method, and the full register with search.
+- **The CSV.** One file per period (`heroworks-sales-monthly-2026-12.csv` ...): summary, payment-method split, day/month breakdown, then **every customer with each of their receipts, a total after each customer, and the grand total**. Voided receipts are listed at the end and not counted. Weeks start on Sunday. Opens in Excel with Arabic text intact.
+- **Removed:** the old orders CSV, customers CSV and the two JSON "export everything" buttons.
+- **Settings > Receipt details:** business name, address, phone, commercial licence number and closing line printed on every receipt (fill these in).
+- **Workshop board:** the footer (Services & Products, Contacts) is removed.
+- Demo: the demo history now has older orders so the monthly and yearly reports have something to show. Existing paid orders get a receipt automatically; use *Reset demo* in Settings for the full new history.
+- No VAT line: Kuwait has none. Payments are recorded in full (no part-payments or deposits yet).

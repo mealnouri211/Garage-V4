@@ -4,11 +4,11 @@
   const params = new URLSearchParams(location.search);
   const id = params.get('id');
   const isNew = params.get('new') === '1';
-  let job = null, lastSig = '', lastStatus = null, stopCam = () => {};
+  let job = null, receipt = null, lastSig = '', lastStatus = null, stopCam = () => {};
 
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pname = (i) => { const p = HW.findProduct(i.pid); return p ? HW.L(p.name) : i.pid; };
-  const sig = () => JSON.stringify([job, HW.lang, HW.user && HW.user.id]);
+  const sig = () => JSON.stringify([job, receipt && [receipt.no, receipt.void], HW.lang, HW.user && HW.user.id]);
 
   function metaHtml(pr) {
     const j = job, st = j.status;
@@ -101,7 +101,8 @@
           </dl>
           <ul class="qlist">${job.items.map((i) => `<li><span>${esc(pname(i))}${i.qty > 1 ? ` × ${i.qty}` : ''}</span><span>${HW.money(i.price)}</span></li>`).join('')}</ul>
           <div class="sum"><div class="grand"><span>${HW.t('total')}</span><span>${HW.money(job.total)}</span></div></div>
-          <a class="btn btn--gold btn--block" target="_blank" rel="noopener" href="${wa}">${HW.t('wa_us')}</a>
+          ${receipt ? `<a class="btn btn--gold btn--block" target="_blank" rel="noopener" href="receipt.html?no=${encodeURIComponent(receipt.no)}">${HW.t('rc_receipt_l')} · <span dir="ltr">${esc(receipt.no)}</span></a>` : ''}
+          <a class="btn ${receipt ? 'btn--ghost' : 'btn--gold'} btn--block" target="_blank" rel="noopener" href="${wa}">${HW.t('wa_us')}</a>
           <a class="btn btn--ghost btn--block" href="tel:${HW.CONTACT.tel}">${HW.t('call_us')}</a>
           ${st === 'booked' ? `<button class="btn btn--ghost btn--block" id="icsBtn">${HW.t('add_calendar')}</button>` : ''}${st === 'booked' || st === 'pending' ? `<button class="linklike danger" id="cancelBtn">${HW.t('cancel_booking')}</button>` : ''}
         </aside>
@@ -135,6 +136,7 @@
 
   async function reload(force) {
     job = await HW.api.getJob(id);
+    receipt = job ? await HW.api.getJobReceipt(job.id) : null;
     if (job && lastStatus && job.status !== lastStatus) HW.toast(`${HW.t('feed_status')}: ${HW.t('st_' + job.status)}`);
     lastStatus = job ? job.status : null;
     const s = sig();
