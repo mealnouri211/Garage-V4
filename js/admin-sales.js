@@ -21,7 +21,7 @@
       .filter((r) => !q || `${r.no} ${r.customer.name} ${r.customer.phone} ${r.jobId}`.toLowerCase().includes(q));
     const row = (r) => `<tr class="${r.void ? 'is-void' : ''}"><td dir="ltr"><b>${esc(r.no)}</b></td><td dir="ltr">${RC.fDate(r.issuedAt)} ${RC.fTime(r.issuedAt)}</td><td>${esc(r.customer.name)}<br><small class="muted" dir="ltr">${esc(RC.phoneTxt(r.customer.phone))}</small></td>
       <td>${esc(HW.lang === 'ar' ? r.car.ar : r.car.en)}</td><td>${RC.mName(r.method)}</td><td class="num">${r.void ? `<span class="pill pill--warn">${T('rc_void')}</span> ` : ''}${RC.money(r.total)}${r.discount > 0 ? `<br><small class="muted">− ${RC.kd(r.discount)}</small>` : ''}</td>
-      <td class="rcact"><a class="chipbtn" target="_blank" rel="noopener" href="${RC.url(r.no, 'customer')}">${T('rc_copy_customer')}</a><a class="chipbtn" target="_blank" rel="noopener" href="${RC.url(r.no, 'owner')}">${T('rc_copy_owner')}</a>${r.void ? '' : `<button class="chipbtn danger" data-act="rc-void" data-no="${esc(r.no)}">${T('rc_void_btn')}</button>`}</td></tr>`;
+      <td class="rcact"><a class="chipbtn" target="_blank" rel="opener" href="${RC.url(r.no, 'customer')}">${T('rc_copy_customer')}</a><a class="chipbtn" target="_blank" rel="opener" href="${RC.url(r.no, 'owner')}">${T('rc_copy_owner')}</a>${r.void ? '' : `<button class="chipbtn danger" data-act="rc-void" data-no="${esc(r.no)}">${T('rc_void_btn')}</button>`}</td></tr>`;
     return `
       <div class="toolbar rcbar2">
         <div class="chips range">${RC.PERIODS.map((p) => `<button class="chip ${R.period === p ? 'active' : ''}" data-act="rc-period" data-v="${p}">${T('rc_p_' + p)}</button>`).join('')}</div>

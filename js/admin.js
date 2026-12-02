@@ -127,7 +127,7 @@
     const rc = rcOf(j), RCm = HW.receipts, old = S.receipts.filter((r) => r.jobId === j.id && r.void);
     const voided = old.length ? `<p class="small muted">${HW.t('rc_voided_n')}: ${old.map((r) => `<span dir="ltr">${esc(r.no)}</span>`).join('، ')}</p>` : '';
     if (rc) return `<p><span class="pill pill--ok">${HW.t('a_paid')}</span> <b dir="ltr">${esc(rc.no)}</b> · ${RCm.money(rc.total)} · ${RCm.mName(rc.method)} · <span dir="ltr">${RCm.fDate(rc.issuedAt)}</span></p>
-      <div class="btn-row"><a class="btn btn--gold" target="_blank" rel="noopener" href="${RCm.url(rc.no, 'customer')}">${HW.t('rc_open_customer')}</a><a class="btn btn--ghost" target="_blank" rel="noopener" href="${RCm.url(rc.no, 'owner')}">${HW.t('rc_open_owner')}</a><button class="btn btn--ghost danger" data-act="rc-void" data-no="${esc(rc.no)}">${HW.t('rc_void_btn')}</button></div>${voided}`;
+      <div class="btn-row"><a class="btn btn--gold" target="_blank" rel="opener" href="${RCm.url(rc.no, 'customer')}">${HW.t('rc_open_customer')}</a><a class="btn btn--ghost" target="_blank" rel="opener" href="${RCm.url(rc.no, 'owner')}">${HW.t('rc_open_owner')}</a><button class="btn btn--ghost danger" data-act="rc-void" data-no="${esc(rc.no)}">${HW.t('rc_void_btn')}</button></div>${voided}`;
     return `<p><span class="pill pill--warn">${HW.t('a_unpaid')}</span> ${payName(j.payment)} · ${HW.t('rc_none_yet')}</p>
       ${j.status !== 'cancelled' ? `<div class="btn-row"><button class="btn btn--gold" data-act="rc-pay">${HW.t('rc_take_pay')}</button></div>` : ''}
       ${['deema', 'taly'].includes(j.payment) ? `<a class="linklike" target="_blank" rel="noopener" href="https://wa.me/${j.customer.phone}?text=${encodeURIComponent((j.lang === 'en' ? 'Your payment link for order ' : 'رابط الدفع لطلبك ') + j.id + ': ')}">${HW.t('a_send_link')}</a>` : ''}${voided}`;
@@ -363,7 +363,7 @@
   const SUN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
   function paintBar() {
     HW.$('#adminBar').innerHTML = `<div class="container container--wide adminbar__in">
-      <a class="adminbar__brand" href="index.html" title="${HW.t('a_view_site')}"><img class="logo--dark" src="assets/logo.png" alt="" width="36" height="36"><img class="logo--light" src="assets/logo-light.png" alt="" width="36" height="36"><b>${HW.t('a_title')}</b>${HW.CONFIG.demoMode ? '<span class="demo-pill">DEMO</span>' : ''}<small class="build">V4.1 · build 8</small></a>
+      <a class="adminbar__brand" href="index.html" title="${HW.t('a_view_site')}"><img class="logo--dark" src="assets/logo.png" alt="" width="36" height="36"><img class="logo--light" src="assets/logo-light.png" alt="" width="36" height="36"><b>${HW.t('a_title')}</b>${HW.CONFIG.demoMode ? '<span class="demo-pill">DEMO</span>' : ''}<small class="build">V4.1 · build 9</small></a>
       <span class="adminbar__act"><button class="icon-btn" data-act="a-theme" aria-label="${HW.t('theme')}" title="${HW.t('theme')}">${SUN}</button>
       <button class="lang-btn" data-act="a-lang">${HW.lang === 'ar' ? 'EN' : 'عربي'}</button>
       <button class="btn btn--ghost" data-act="logout">${HW.t('logout')}</button></span></div>`;
