@@ -209,7 +209,7 @@
   HW.toggleTheme = () => {
     const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
     document.documentElement.dataset.theme = next; store.set('hw_theme', next);
-    const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = next === 'light' ? '#faf8f3' : '#0a0a0b';
+    const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = next === 'light' ? '#f4f8fc' : '#07101f';
   };
   /* For pages without the site header and footer (the owner back office): same start-up, nothing drawn around the page. */
   HW.bootBare = (render) => {

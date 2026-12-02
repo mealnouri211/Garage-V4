@@ -87,3 +87,6 @@ After you publish: add the site to Google Search Console and submit `sitemap.xml
 - **Workshop board:** the footer (Services & Products, Contacts) is removed.
 - Demo: the demo history now has older orders so the monthly and yearly reports have something to show. Existing paid orders get a receipt automatically; use *Reset demo* in Settings for the full new history.
 - No VAT line: Kuwait has none. Payments are recorded in full (no part-payments or deposits yet).
+
+## Test: blue/green colour scheme (build 10)
+Temporary test branch `test-blue-green-theme`. Colours are in `:root` and `:root[data-theme="light"]` at the top of `styles.css` (plus a few `rgba(59,130,246,…)` accents and the `theme-color` values in the html pages and `js/common.js`). To go back to black/gold, do not merge this PR (or revert it). Logo images are unchanged (still gold).
