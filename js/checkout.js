@@ -5,7 +5,7 @@
   if (!HW.cart.length) { location.replace('cart.html'); return; }
   if (!HW.car) { location.replace('cart.html'); return; }
 
-  const S = { mode: 'register', name: '', phone: '', pw: '', date: '', time: '', usage: null, notes: '', pay: 'knet', consent: true, save: true, busy: false };
+  const S = { mode: 'register', name: '', phone: '', pw: '', date: '', time: '', usage: null, notes: '', pay: 'knet', save: true, busy: false };
   const pad = (n) => String(n).padStart(2, '0');
   const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const maxDate = () => { const d = new Date(); d.setDate(d.getDate() + HW.CONFIG.bookingDays); return ymd(d); };
@@ -66,7 +66,6 @@
               <label><input type="radio" name="pay" value="cash" ${S.pay === 'cash' ? 'checked' : ''}>${HW.t('pay_cash')}</label>
             </div><small class="muted">${HW.t('pay_note')}</small>
           </div>
-          <label class="check"><input type="checkbox" id="fConsent" ${S.consent ? 'checked' : ''}> <span>${HW.t('camera_consent')}<small class="muted">${HW.t('camera_consent_sub')}</small></span></label>
           <div class="err" id="coErr" role="alert"></div>
           <button class="btn btn--gold btn--block" type="submit" ${S.busy ? 'disabled' : ''}>${HW.t('confirm')}</button>
         </form>
@@ -90,7 +89,6 @@
       const t = e.target;
       if (t.id === 'fDate') { S.date = t.value; S.time = ''; loadSlots(); render(); HW.applyI18n(); }
       else if (t.name === 'pay') S.pay = t.value;
-      else if (t.id === 'fConsent') S.consent = t.checked;
       else if (t.id === 'fSave') S.save = t.checked;
     };
     f.onclick = (e) => {
@@ -114,7 +112,7 @@
         HW.user = S.mode === 'register' ? await HW.api.register({ name: S.name, phone: S.phone, password: S.pw }) : await HW.api.login({ phone: S.phone, password: S.pw });
       }
       const items = HW.cart.map((it) => ({ pid: it.pid, qty: it.qty, sel: it.sel, price: HW.lineTotal(it) }));
-      const job = await HW.api.createJob({ items, car: HW.car, appointment: { date: S.date, time: S.time }, notes: S.notes, payment: S.pay, cameraConsent: S.consent, saveCar: S.save, lang: HW.lang });
+      const job = await HW.api.createJob({ items, car: HW.car, appointment: { date: S.date, time: S.time }, notes: S.notes, payment: S.pay, saveCar: S.save, lang: HW.lang });
       HW.cart = []; HW.saveCart();
       location.href = `job.html?id=${job.id}&new=1`;
     } catch (ex) {

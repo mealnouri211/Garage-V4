@@ -49,7 +49,7 @@ V3 stores its data under `hw3_*` keys, so it does not mix with V1/V2 on the same
   - Schedule (next 14 days): **add** an appointment (phone/walk-in customer, car, services with editable prices, day and time), **edit** any appointment (customer, car, services, prices, day, time, payment, notes), **move** it, **cancel** it or **delete** it. Every row in the calendar has Edit and Delete buttons.
   - **Pending requests**: when a customer books online it arrives as a *pending request* (it holds its time slot) in Schedule -> Pending requests. Approve it (optionally changing the day/time first) or decline it. The customer sees "Awaiting confirmation" until you answer.
   - Customers (spend, history, cars, CSV, add an appointment for them), Inquiries (from the chat assistant), Products & categories, Settings.
-  - Settings: opening hours, bays, booking window, closed days, About-us text (AR/EN), camera links, workshop PIN, owner password, full JSON export, demo reset.
+  - Settings: opening hours, bays, booking window, closed days, About-us text (AR/EN), workshop PIN, owner password, full JSON export, demo reset.
   - Beep + alert when a new order arrives while the page is open.
 - Logo in light mode now sits on the page background with black wording (`assets/logo-light.png`).
 - Deema and Taly added next to K-Net and Apple Pay (checkout, footer, top banner, job page, search data).
@@ -87,3 +87,13 @@ After you publish: add the site to Google Search Console and submit `sitemap.xml
 - **Workshop board:** the footer (Services & Products, Contacts) is removed.
 - Demo: the demo history now has older orders so the monthly and yearly reports have something to show. Existing paid orders get a receipt automatically; use *Reset demo* in Settings for the full new history.
 - No VAT line: Kuwait has none. Payments are recorded in full (no part-payments or deposits yet).
+
+
+## V5.0 (build 2)
+
+- **Back office tabs scroll**: when the tabs do not fit the screen they slide sideways with the mouse wheel, by dragging, with a finger or the thin gold bar; fading edges show there is more; the strip keeps its place when you click a tab.
+- **Cameras removed everywhere**: customer tracker, checkout consent box, staff board button, owner settings, store, config, backend schema (`camera_consent` column and `p_camera` argument), texts, styles and `js/camera.js`. Old browser data that still has camera fields is simply ignored.
+- **Workshop board**: the "Tools" tab is gone. The **+ Walk-in** button now sits at the top of the Board tab.
+- **Home page motion** (`js/motion.js`, all off for people who set "reduce motion" on their device): headline entrance, shimmering headline word, floating logo with a slow ring, pointer glow and tilt, drifting gold dust, count-up numbers, a sliding ticker (replaces the static trust strip), reveal-on-scroll, thin scroll bar.
+- **Fixes**: gold bar over the shop results count (class clash with the staff badge), double box around the shop search, empty "About us" (now has default text, hides itself if the owner empties it), identical logo placeholders on cards (now use the category photo), hero numbers clipped on phones, quote block alignment.
+- Tests: new `tests/v5.py`. The old smoke test never switched language or theme (wrong storage key); fixed, so English and light mode are now really tested.

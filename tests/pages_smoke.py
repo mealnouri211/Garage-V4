@@ -8,7 +8,7 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     for lang in ('ar','en'):
         for theme in ('light','dark'):
-            c=b.new_context(viewport={'width':1280,'height':800}); c.add_init_script("try{localStorage.setItem('hw3_lang','%s');localStorage.setItem('hw3_theme','%s')}catch(e){}"%(lang,theme)); pg=c.new_page()
+            c=b.new_context(viewport={'width':1280,'height':800}); c.add_init_script("try{localStorage.setItem('hw_lang',JSON.stringify('%s'));localStorage.setItem('hw_theme',JSON.stringify('%s'))}catch(e){}"%(lang,theme)); pg=c.new_page()
             errs=[]
             pg.on('pageerror',lambda e:errs.append(str(e)))
             pg.on('console',lambda m:errs.append(m.text) if m.type=='error' and 'ERR_TUNNEL' not in m.text and 'Failed to load resource' not in m.text else None)

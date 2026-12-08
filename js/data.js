@@ -437,7 +437,7 @@ Object.assign(I18N.en, {
 });
 
 Object.assign(I18N.ar, {
-  stat1: 'خدمة ومنتج', stat2: 'قسم', stat3: 'سنوات كفالة على العازل الحراري',
+  stat1: 'خدمة ومنتج', stat2: 'قسم', stat3: 'سنوات كفالة العزل',
   hero_lead: 'غسيل، بوليش، حماية الطلاء، عزل حراري، داش كام، صبغ وحدادة، برمجة وصيانة. اختر الخدمة واحجز موعدك في دقيقة.',
   shop_sub: 'تصفح جميع خدماتنا وعروضنا بأسعار واضحة.',
   how2_p: 'اطلع على ما تشمله كل باقة وسعرها بوضوح.',
@@ -448,7 +448,7 @@ Object.assign(I18N.ar, {
   buy: 'اطلب الآن'
 });
 Object.assign(I18N.en, {
-  stat1: 'Services & products', stat2: 'Categories', stat3: 'Years warranty on thermal insulation',
+  stat1: 'Services & products', stat2: 'Categories', stat3: 'Years tint warranty',
   hero_lead: 'Washing, polishing, paint protection, thermal insulation, dash cams, paint & bodywork, programming and maintenance. Pick a service and book in a minute.',
   shop_sub: 'Browse all our services and offers with clear prices.',
   how2_p: 'See exactly what each package includes, and its price.',

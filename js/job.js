@@ -1,10 +1,10 @@
-/* Job tracker: progress bar, time left, stage timeline, updates feed, approvals and the live bay camera. */
+/* Job tracker: progress bar, time left, stage timeline, updates feed, approvals. */
 (() => {
   const HW = window.HW;
   const params = new URLSearchParams(location.search);
   const id = params.get('id');
   const isNew = params.get('new') === '1';
-  let job = null, receipt = null, lastSig = '', lastStatus = null, stopCam = () => {};
+  let job = null, receipt = null, lastSig = '', lastStatus = null;
 
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pname = (i) => { const p = HW.findProduct(i.pid); return p ? HW.L(p.name) : i.pid; };
@@ -40,7 +40,7 @@
   }
 
   function paint() {
-    const root = HW.$('#jobRoot'); stopCam(); stopCam = () => {};
+    const root = HW.$('#jobRoot'); 
     if (!job) {
       root.innerHTML = `<div class="done"><p class="muted">${HW.t('job_none')}</p><a class="btn btn--gold" href="${HW.user ? 'account.html' : 'login.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search)}">${HW.t(HW.user ? 'nav_track' : 'sign_in')}</a></div>`;
       return;
@@ -52,8 +52,6 @@
       return `<li class="${cls}"><span class="dot"></span><small>${HW.t('st_' + s)}</small></li>`;
     }).join('');
     const pending = job.approvals.filter((a) => a.status === 'pending');
-    const camWindow = ['received', 'in_progress', 'qc'].includes(st);
-    const canWatch = job.camera && job.cameraConsent && job.bay && camWindow;
     const feed = [...job.updates].reverse();
     const wa = `https://wa.me/${HW.CONTACT.wa}?text=${encodeURIComponent(`${HW.t('wa_job')} ${job.id} – ${HW.carName(job.car, HW.lang)}`)}`;
 
@@ -78,13 +76,6 @@
             <div class="btn-row"><button class="btn btn--gold" data-decide="1">${HW.t('approve')}</button><button class="btn btn--ghost" data-decide="0">${HW.t('decline')}</button></div>
           </section>`).join('')}
 
-          ${['booked', 'received', 'in_progress', 'qc'].includes(st) ? `
-          <section class="panel">
-            <div class="panel__row"><h3>${HW.t('cam_title')}</h3>
-              <label class="switch"><input type="checkbox" id="camConsent" ${job.cameraConsent ? 'checked' : ''}><span></span><em>${HW.t('cam_allow')}</em></label></div>
-            ${canWatch ? `<div id="camBox">${HW.camera.html(job.bay)}</div><p class="muted small">${HW.t('cam_privacy')}</p>`
-              : `<p class="muted">${!job.cameraConsent ? HW.t('cam_off') : camWindow ? HW.t('cam_wait_bay') : HW.t('cam_later')}</p>`}
-          </section>` : ''}
 
           <section class="panel">
             <h3>${HW.t('updates')}</h3>
@@ -107,7 +98,6 @@
           ${st === 'booked' ? `<button class="btn btn--ghost btn--block" id="icsBtn">${HW.t('add_calendar')}</button>` : ''}${st === 'booked' || st === 'pending' ? `<button class="linklike danger" id="cancelBtn">${HW.t('cancel_booking')}</button>` : ''}
         </aside>
       </div>`;
-    if (canWatch) stopCam = HW.camera.start(HW.$('#camBox'));
 
     root.onclick = async (e) => {
       const dec = e.target.closest('[data-decide]');
@@ -116,8 +106,6 @@
       if (e.target.closest('#cancelBtn') && confirm(HW.t('cancel_confirm'))) { try { await HW.api.cancelJob(job.id); await reload(true); } catch (ex) { HW.toast(HW.t('err_' + (ex.code || 'generic'))); } return; }
       const z = e.target.closest('[data-zoom]'); if (z) zoom(z.src);
     };
-    const cc = HW.$('#camConsent');
-    if (cc) cc.onchange = async () => { try { await HW.api.setCameraConsent(job.id, cc.checked); await reload(true); } catch (ex) { HW.toast(HW.t('err_' + (ex.code || 'generic'))); } };
   }
 
   function zoom(src) {

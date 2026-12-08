@@ -10,12 +10,14 @@
   HW.boot(() => {
     HW.$('#statItems').textContent = HW.PRODUCTS.length;
     HW.$('#statCats').textContent = HW.CATS.length;
+    HW.$('#statYears').textContent = 10;
     HW.$('#catGrid').innerHTML = HW.CATS.map((c) => {
       const n = HW.PRODUCTS.filter((p) => p.cat === c.id).length;
       return `<a class="cat" href="shop.html?cat=${c.id}">${HW.ph(c.img, HW.L(c.name))}<span class="cat__label">${HW.L(c.name)}<span class="cat__count">${n}</span></span></a>`;
     }).join('');
     const esc = (s) => String(s).replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]));
     const about = (HW.L(HW.CONFIG.about) || '').trim();
+    HW.$('#about').hidden = !about;
     HW.$('#aboutBody').innerHTML = about ? about.split(/\n\s*\n/).map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('') : '';
     const hc = HW.$('#homeCar');
     if (HW.car) {

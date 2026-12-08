@@ -71,7 +71,7 @@
     const pays = PAY.map((m) => ({ label: payName(m), v: sum(rs.filter((j) => j.payment === m), (j) => j.total) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
     const today = S.jobs.filter((j) => live(j) && dayKey(j.startFrom) === dayKey(new Date()) && HW.ACTIVE.includes(j.status)).sort((a, b) => new Date(a.startFrom) - new Date(b.startFrom));
     return `
-      <div class="chips range">${[['today', 'a_r_today'], ['7', 'a_r_7'], ['30', 'a_r_30'], ['all', 'a_r_all']].map(([k, l]) => `<button class="chip ${S.range === k ? 'active' : ''}" data-range="${k}">${HW.t(l)}</button>`).join('')}</div>
+      <div class="chips range">${[['today', 'a_r_today'], ['7', 'a_r_7'], ['30', 'a_r_30'], ['all', 'a_r_all']].map(([k, l]) => `<button class="chip ${S.range === k ? 'active' : ''}" data-range="${k}">${HW.t(l)}</button>`).join('')}</div></div>
       <div class="kpis">
         ${tile(rs.length, HW.t('a_orders'))}${tile(HW.money(booked), HW.t('a_booked'))}${tile(HW.money(collected), HW.t('a_collected'), 'ok')}
         ${tile(HW.money(outstanding), HW.t('a_outstanding'), outstanding ? 'warn' : '')}${tile(newLeads, HW.t('stat_leads'), newLeads ? 'warn' : '')}
@@ -246,9 +246,6 @@
       <section class="panel"><h3>${HW.t('rc_set_t')}</h3><p class="muted small">${HW.t('rc_set_p')}</p>
         <div class="grid2f">${[['nameAr', 'rtl'], ['nameEn', 'ltr'], ['addressAr', 'rtl'], ['addressEn', 'ltr'], ['phone', 'ltr'], ['licence', 'ltr'], ['noteAr', 'rtl'], ['noteEn', 'ltr']].map(([k, d]) => `<div class="field"><label for="sB_${k}">${HW.t('rc_f_' + k)}</label><input id="sB_${k}" dir="${d}" maxlength="120" value="${esc((C.business || {})[k] || '')}"></div>`).join('')}</div>
         <button class="btn btn--gold" data-act="save-biz">${HW.t('save')}</button></section>
-      <section class="panel"><h3>${HW.t('cameras')}</h3><p class="muted small">${HW.t('a_cam_p')}</p>
-        ${Array.from({ length: C.bays }, (_, i) => `<div class="field"><label>${HW.t('bay')} ${i + 1}</label><input class="sCam" data-bay="${i + 1}" dir="ltr" placeholder="https://…/index.m3u8" value="${esc(C.cameraStreams[i + 1] || '')}"></div>`).join('')}
-        <button class="btn btn--gold" data-act="save-cams">${HW.t('save')}</button></section>
       <section class="panel"><h3>${HW.t('a_security')}</h3>
         <div class="field"><label>${HW.t('a_staff_pin')}</label><input id="sPin" dir="ltr" inputmode="numeric" value="${esc(C.staffPin)}"></div><button class="btn btn--ghost" data-act="save-pin">${HW.t('save')}</button>
         <hr class="sep"><p class="muted small">${HW.t('a_owner_login')}: <b dir="ltr">${esc(S.owner ? S.owner.user : '')}</b></p>
@@ -361,9 +358,26 @@
   const extOf = (key) => EXT.find((x) => x.key === key);
 
   const SUN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  /* Tab strip: when the tabs do not fit, they scroll sideways with the mouse wheel, by dragging, with a finger, or with the visible bar. Fades at the ends show there is more. */
+  function tabsEdges(el) {
+    const max = el.scrollWidth - el.clientWidth, x = Math.abs(el.scrollLeft);
+    el.parentElement.classList.toggle('tabsw--more-start', max > 2 && x > 2);
+    el.parentElement.classList.toggle('tabsw--more-end', max > 2 && x < max - 2);
+  }
+  function tabsInit(root) {
+    let drag = null, dragged = false;
+    root.addEventListener('wheel', (e) => { const ts = e.target.closest && e.target.closest('.tabs2--scroll'); if (!ts || ts.scrollWidth <= ts.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; e.preventDefault(); ts.scrollLeft += (getComputedStyle(ts).direction === 'rtl' ? -1 : 1) * e.deltaY; }, { passive: false });
+    root.addEventListener('scroll', (e) => { if (e.target.classList && e.target.classList.contains('tabs2--scroll')) tabsEdges(e.target); }, true);
+    root.addEventListener('pointerdown', (e) => { const ts = e.target.closest && e.target.closest('.tabs2--scroll'); if (ts && e.pointerType === 'mouse' && e.button === 0 && ts.scrollWidth > ts.clientWidth) drag = { ts, x: e.clientX, left: ts.scrollLeft, moved: false }; });
+    window.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 5) drag.moved = true; if (drag.moved) drag.ts.scrollLeft = drag.left - dx; });
+    window.addEventListener('pointerup', () => { if (drag && drag.moved) { dragged = true; setTimeout(() => { dragged = false; }, 0); } drag = null; });
+    root.addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); } }, true);
+    window.addEventListener('resize', () => { const ts = HW.$('.tabs2--scroll'); if (ts) tabsEdges(ts); });
+  }
+
   function paintBar() {
     HW.$('#adminBar').innerHTML = `<div class="container container--wide adminbar__in">
-      <a class="adminbar__brand" href="index.html" title="${HW.t('a_view_site')}"><img class="logo--dark" src="assets/logo.png" alt="" width="36" height="36"><img class="logo--light" src="assets/logo-light.png" alt="" width="36" height="36"><b>${HW.t('a_title')}</b>${HW.CONFIG.demoMode ? '<span class="demo-pill">DEMO</span>' : ''}<small class="build">V4.1 · build 11</small></a>
+      <a class="adminbar__brand" href="index.html" title="${HW.t('a_view_site')}"><img class="logo--dark" src="assets/logo.png" alt="" width="36" height="36"><img class="logo--light" src="assets/logo-light.png" alt="" width="36" height="36"><b>${HW.t('a_title')}</b>${HW.CONFIG.demoMode ? '<span class="demo-pill">DEMO</span>' : ''}<small class="build">V5.0 · build 2</small></a>
       <span class="adminbar__act"><button class="icon-btn" data-act="a-theme" aria-label="${HW.t('theme')}" title="${HW.t('theme')}">${SUN}</button>
       <button class="lang-btn" data-act="a-lang">${HW.lang === 'ar' ? 'EN' : 'عربي'}</button>
       <button class="btn btn--ghost" data-act="logout">${HW.t('logout')}</button></span></div>`;
@@ -377,16 +391,18 @@
     const focusId = document.activeElement && document.activeElement.id, selStart = document.activeElement && document.activeElement.selectionStart;
     const newLeads = S.leads.filter((l) => l.status === 'new').length, unpaid = S.jobs.filter((j) => ['ready', 'delivered'].includes(j.status) && !j.paid).length;
     const pendingN = pendingJobs().length, j = S.open && S.jobs.find((x) => x.id === S.open);
+    const oldTabs = HW.$('.tabs2--scroll'), tabsX = oldTabs ? oldTabs.scrollLeft : 0; // the tab strip must not jump back on every click
     const keep = S.tab === 'schedule' && S.sub === 'walkin' ? HW.$('#walkinHost') : null; // do not wipe a half-filled walk-in booking
     root.innerHTML = `
       <div class="acct-head"><div><h2>${HW.t(TITLES[S.tab])}</h2></div>
         <div class="btn-row"><a class="btn btn--ghost" href="staff.html">${HW.t('a_staff_board')}</a></div></div>
       ${S.owner && S.owner.isDefault && S.tab !== 'settings' ? `<div class="banner banner--warn"><b>${HW.t('a_default_pw')}</b> <button class="linklike" data-tab="settings">${HW.t('a_default_pw_p')}</button></div>` : ''}
-      <div class="tabs2 tabs2--scroll">${TABS.map(([k, l]) => `<button class="${S.tab === k ? 'active' : ''}" data-tab="${k}">${HW.t(l)}${k === 'leads' && newLeads ? ` <em class="dotn">${newLeads}</em>` : ''}${k === 'schedule' && pendingN ? ` <em class="dotn">${pendingN}</em>` : ''}${k === 'orders' && unpaid ? ` <em class="dotn">${unpaid}</em>` : ''}</button>`).join('')}</div>
+      <div class="tabsw"><div class="tabs2 tabs2--scroll" role="tablist">${TABS.map(([k, l]) => `<button class="${S.tab === k ? 'active' : ''}" data-tab="${k}">${HW.t(l)}${k === 'leads' && newLeads ? ` <em class="dotn">${newLeads}</em>` : ''}${k === 'schedule' && pendingN ? ` <em class="dotn">${pendingN}</em>` : ''}${k === 'orders' && unpaid ? ` <em class="dotn">${unpaid}</em>` : ''}</button>`).join('')}</div></div>
       ${(extOf(S.tab) ? extOf(S.tab).html : { overview: overviewHtml, orders: ordersHtml, schedule: scheduleHtml, customers: customersHtml, leads: leadsHtml, settings: settingsHtml }[S.tab])()}
       ${j ? drawerHtml(j) : ''}`;
     { const nh = HW.$('#walkinHost'); if (nh) { if (keep && keep.dataset.lang === HW.lang && keep.children.length) nh.replaceWith(keep); else apptDialog({}, nh); } }
     HW.applyI18n();
+    { const ts = HW.$('.tabs2--scroll'); if (ts) { ts.scrollLeft = tabsX; const ac = ts.querySelector('.active'); if (ac) { const r = ac.getBoundingClientRect(), q = ts.getBoundingClientRect(); if (r.left < q.left || r.right > q.right) ts.scrollLeft += (r.left + r.right) / 2 - (q.left + q.right) / 2; } tabsEdges(ts); } }
     { const x = extOf(S.tab); if (x && x.after) x.after(); }
     { const dt = HW.$('#dTime'); if (dt) fillSlots(dt, HW.$('#dDate').value, dt.dataset.cur); }
     HW.$$('[data-rtime]').forEach((sl) => fillSlots(sl, HW.$(`[data-rdate="${sl.dataset.rtime}"]`).value, sl.dataset.cur));
@@ -439,7 +455,6 @@
       case 'add-closed': { const v = sel('#sClosed').value; if (v && !HW.CONFIG.closedDates.includes(v)) HW.saveSettings({ closedDates: [...HW.CONFIG.closedDates, v] }); paint(); break; }
       case 'save-about': HW.saveSettings({ about: { ar: sel('#sAboutAr').value, en: sel('#sAboutEn').value } }); HW.toast(HW.t('saved')); break;
       case 'save-biz': { const b = {}; ['nameAr', 'nameEn', 'addressAr', 'addressEn', 'phone', 'licence', 'noteAr', 'noteEn'].forEach((k) => { b[k] = sel('#sB_' + k).value.trim(); }); HW.saveSettings({ business: b }); HW.toast(HW.t('saved')); break; }
-      case 'save-cams': { const cams = {}; HW.$$('.sCam').forEach((i) => { cams[i.dataset.bay] = i.value.trim(); }); HW.saveSettings({ cameraStreams: cams }); HW.toast(HW.t('saved')); break; }
       case 'save-pin': { const v = sel('#sPin').value.trim(); if (v.length < 4) { HW.toast(HW.t('err_bad_details')); break; } HW.saveSettings({ staffPin: v }); HW.toast(HW.t('saved')); break; }
       case 'save-owner': try { S.owner = await HW.api.changeOwner({ user: sel('#sOwnUser').value, password: sel('#sOwnPw').value }); HW.toast(HW.t('saved')); paint(); } catch (ex) { err(ex); } break;
       case 'reset-demo': if (confirm(HW.t('reset_confirm'))) { S.quiet = true; await act(() => HW.api.resetDemo(), 'saved'); setTimeout(() => { S.quiet = false; }, 1500); }; break;
@@ -455,6 +470,7 @@
     layer = document.getElementById('adminLayer');
     const root = layer.querySelector('#adminRoot');
     layer.addEventListener('click', onClick);
+    tabsInit(HW.$('#adminRoot'));
     root.oninput = (e) => {
       const id = e.target.id;
       if (id === 'fQ') { S.q = e.target.value; paint(); } else { const x = extOf(S.tab); if (x && x.input) x.input(e); }
