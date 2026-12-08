@@ -73,7 +73,7 @@ r, e = q('anon', None, "select * from public.slot_usage(%s)", (day,)); ok(r and 
 hr = r[0][0] + 1
 car = json.dumps({'make': 'Toyota', 'model': 'Camry', 'cls': 'M'}); items = json.dumps([{'pid': 'wash-basic', 'qty': 1, 'sel': {}, 'price': 10}, {'pid': 'wash-nano', 'qty': 1, 'sel': {}, 'price': 25}])
 def book(u, d=None, h=None, dur=60, items_=None, car_=None, role='authenticated'):
-    return q(role, u, "select id, status, total, customer->>'name', eta_at - start_from from public.create_booking(%s::jsonb, %s::jsonb, %s, %s, %s, 'note', 'knet', 'en', false)", (car_ or car, items_ or items, d or day, h if h is not None else hr, dur))
+    return q(role, u, "select id, status, total, customer->>'name', eta_at - start_from from public.create_booking(%s::jsonb, %s::jsonb, %s, %s, %s, 'note', 'knet', 'en')", (car_ or car, items_ or items, d or day, h if h is not None else hr, dur))
 
 # ---------------- bookings
 r, e = book(None, role='anon'); ok(e is not None, 'visitor cannot book (%s)' % e)

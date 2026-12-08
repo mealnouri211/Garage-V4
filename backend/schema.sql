@@ -146,7 +146,6 @@ create table if not exists public.jobs (
   notes           text not null default '' check (length(notes) <= 1000),
   internal_note   text not null default '',
   lang            text not null default 'ar',
-  camera_consent  boolean not null default false,
   bay             int,
   updates         jsonb not null default '[]'::jsonb,
   approvals       jsonb not null default '[]'::jsonb,
@@ -184,7 +183,7 @@ end $$;
 -- A customer books. Always lands as "pending" (the owner approves it). Checks: signed in, day open, inside the booking window,
 -- a free bay at that hour. The lock stops two people taking the last bay at the same moment.
 create or replace function public.create_booking(p_car jsonb, p_items jsonb, p_date date, p_hour int, p_duration int,
-                                                 p_notes text default '', p_payment text default 'cash', p_lang text default 'ar', p_camera boolean default false)
+                                                 p_notes text default '', p_payment text default 'cash', p_lang text default 'ar')
 returns public.jobs language plpgsql security definer set search_path = public, pg_temp as $$
 declare me public.profiles; h int[]; start_ts timestamptz; used_n int; b int := coalesce((public.setting('bays'))::int, 4); win int := coalesce((public.setting('bookingDays'))::int, 30);
         total_n numeric := 0; it jsonb; j public.jobs; today date := (now() at time zone public.shop_tz())::date;
@@ -207,10 +206,10 @@ begin
   perform pg_advisory_xact_lock(hashtext('slot:' || p_date::text));
   select count(*)::int into used_n from public.jobs x where x.status in ('pending', 'booked', 'received', 'in_progress', 'qc') and x.start_from <= start_ts and start_ts < x.eta_at;
   if used_n >= b then raise exception 'slot_full' using errcode = 'P0001'; end if;
-  insert into public.jobs (user_id, customer, car, items, total, duration_min, appt_date, appt_time, start_from, eta_at, status, payment, notes, lang, camera_consent, updates)
+  insert into public.jobs (user_id, customer, car, items, total, duration_min, appt_date, appt_time, start_from, eta_at, status, payment, notes, lang, updates)
   values (me.id, jsonb_build_object('name', me.name, 'phone', me.phone), p_car, p_items, total_n, greatest(1, least(6000, coalesce(p_duration, 60))), p_date, to_char(p_hour, 'FM00') || ':00',
           start_ts, public.add_work(start_ts, greatest(1, least(6000, coalesce(p_duration, 60)))), 'pending', case when p_payment in ('knet', 'apple', 'deema', 'taly', 'cash') then p_payment else 'cash' end,
-          left(coalesce(p_notes, ''), 1000), case when p_lang = 'en' then 'en' else 'ar' end, coalesce(p_camera, false),
+          left(coalesce(p_notes, ''), 1000), case when p_lang = 'en' then 'en' else 'ar' end,
           jsonb_build_array(jsonb_build_object('at', now(), 'kind', 'status', 'status', 'pending')))
   returning * into j;
   return j;
@@ -223,7 +222,7 @@ declare j public.jobs; begin
   select * into j from public.jobs where id = p_id and user_id = auth.uid() for update;
   if j.id is null then raise exception 'not_allowed' using errcode = 'P0001'; end if;
   if j.status not in ('pending', 'booked') then raise exception 'too_late' using errcode = 'P0001'; end if;
-  update public.jobs set status = 'cancelled', camera_consent = false, updates = updates || jsonb_build_array(jsonb_build_object('at', now(), 'kind', 'status', 'status', 'cancelled')) where id = p_id returning * into j;
+  update public.jobs set status = 'cancelled', updates = updates || jsonb_build_array(jsonb_build_object('at', now(), 'kind', 'status', 'status', 'cancelled')) where id = p_id returning * into j;
   return j;
 end $$;
 
@@ -346,7 +345,7 @@ grant usage, select on all sequences in schema public to authenticated;
 
 grant execute on function public.my_role(), public.is_staff(), public.is_owner() to anon, authenticated;
 grant execute on function public.slot_usage(date) to anon, authenticated;
-grant execute on function public.create_booking(jsonb, jsonb, date, int, int, text, text, text, boolean) to authenticated;
+grant execute on function public.create_booking(jsonb, jsonb, date, int, int, text, text, text) to authenticated;
 grant execute on function public.cancel_my_booking(text) to authenticated;
 -- setting / day_hours / add_work / handle_new_user / audit_* / payment_sync are internal: run by the database, not callable from the website.
 

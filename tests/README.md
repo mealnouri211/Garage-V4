@@ -12,6 +12,7 @@ Run everything from the repo root:
 | `receipts.py` | Receipt issue / void / numbering, owner vs customer copy, A4 + thermal print, Sales tab, CSV exports (daily/weekly/monthly/yearly), mobile |
 | `admin_schedule.py` | Requests, appointments and schedule in the admin, mobile overflow |
 | `catalog_home.py` | Catalog editor, home page slides/video, settings, publish bundle |
+| `v5.py` | Back office tabs scroll, no cameras, no workshop Tools tab, home page motion, overflow at desktop/tablet/phone |
 
 Output: `PASS` / `FAIL` lines. Screenshots go to `/tmp` and `/tmp/shots` (not committed).
 Set `HW_BASE=https://mealnouri211.github.io/Garage-V4/` to test the live site instead of a local copy (the demo login still applies).

@@ -67,11 +67,13 @@
     return `<div class="price">${from && label ? `<small>${HW.t('from')}</small>` : ''}${was ? `<s class="was">${HW.money(was)}</s>` : ''}${HW.money(HW.priceFor(p, car))}</div>`;
   };
 
+  HW.productImg = (p) => p.img || ((HW.CATS.find((c) => c.id === p.cat) || {}).img) || '';
+
   HW.cardHtml = (p) => {
     const pct = HW.discountPct(p), fit = HW.fit(p, HW.car);
     return `
     <article class="card ${fit === 'no' ? 'card--na' : ''}">
-      <a class="card__media" href="${HW.productUrl(p.id)}" tabindex="-1" aria-hidden="true">${HW.ph(p.img, HW.L(p.name))}<span class="card__tag">${p.type === 'service' ? HW.t('service') : HW.t('part')}</span>${pct ? `<span class="card__off">-${pct}%</span>` : ''}</a>
+      <a class="card__media" href="${HW.productUrl(p.id)}" tabindex="-1" aria-hidden="true">${HW.ph(HW.productImg(p), HW.L(p.name))}<span class="card__tag">${p.type === 'service' ? HW.t('service') : HW.t('part')}</span>${pct ? `<span class="card__off">-${pct}%</span>` : ''}</a>
       <div class="card__body">
         <h3><a href="${HW.productUrl(p.id)}">${HW.L(p.name)}</a></h3>
         <p>${HW.L(p.desc)}</p>

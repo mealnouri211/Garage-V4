@@ -146,7 +146,7 @@
       startFrom: start.toISOString(), status: walkIn ? (appt ? 'booked' : 'received') : 'pending',
       createdAt: nowIso(), receivedAt: walkIn && !appt ? nowIso() : null, startedAt: null,
       etaAt: HW.sched.addWork(start, dur).toISOString(), readyAt: null, deliveredAt: null,
-      bay: null, camera: !!d.cameraConsent, cameraConsent: !!d.cameraConsent,
+      bay: null,
       notes: d.notes || '', payment: d.payment || 'cash', paid: false, paidAt: null, internalNote: '', lang: d.lang || 'ar', updates: [], approvals: []
     };
     job.updates.push({ id: uid('n'), at: nowIso(), kind: 'status', status: job.status });
@@ -181,7 +181,7 @@
       if (status === 'in_progress') { if (!j.startedAt) { j.startedAt = now.toISOString(); j.etaAt = HW.sched.addWork(now, j.durationMin).toISOString(); } j.receivedAt = j.receivedAt || now.toISOString(); }
       if (status === 'qc') j.etaAt = HW.sched.addWork(now, 20).toISOString();
       if (status === 'ready') { j.readyAt = now.toISOString(); j.etaAt = now.toISOString(); }
-      if (status === 'delivered') { j.deliveredAt = now.toISOString(); j.camera = false; }
+      if (status === 'delivered') { j.deliveredAt = now.toISOString(); }
       if (status !== 'delivered') j.deliveredAt = null;
     });
   }
@@ -310,7 +310,7 @@
   async function declineJob(id, reason) {
     return mutate(id, (j) => {
       if (j.status !== 'pending') throw fail('too_late');
-      j.status = 'cancelled'; j.camera = false; j.updates.push({ id: uid('n'), at: nowIso(), kind: 'status', status: 'cancelled' });
+      j.status = 'cancelled'; j.updates.push({ id: uid('n'), at: nowIso(), kind: 'status', status: 'cancelled' });
       if (reason && String(reason).trim()) j.updates.push({ id: uid('n'), at: nowIso(), kind: 'note', text: String(reason).trim().slice(0, 300) });
     });
   }
@@ -339,12 +339,6 @@
   /* Owner only: remove a booking completely (cancel keeps it on record, this does not). */
   async function deleteJob(id) { needOwner(); write(K.jobs, allJobs().filter((j) => j.id !== id)); emit(); return true; }
   async function assignBay(id, bay) { return mutate(id, (j) => { j.bay = bay ? Number(bay) : null; }); }
-  async function setCamera(id, on) { return mutate(id, (j) => { if (on && !j.cameraConsent) throw fail('no_consent'); j.camera = !!on; }); }
-  /* The customer decides whether their car may be watched. Turning it off hides the camera at once. */
-  async function setCameraConsent(id, on) {
-    const u = await me();
-    return mutate(id, (j) => { if (!mine(j, u)) throw fail('not_allowed'); j.cameraConsent = !!on; if (!on) j.camera = false; }, { staffOnly: false });
-  }
   async function addUpdate(id, { text, photo }) {
     return mutate(id, (j) => { j.updates.push({ id: uid('n'), at: nowIso(), kind: photo ? 'photo' : 'note', text: text || '', photo: photo || null }); });
   }
@@ -373,7 +367,7 @@
     return mutate(id, (j) => {
       if (!staffOk() && !mine(j, u)) throw fail('not_allowed');
       if (!['booked', 'pending'].includes(j.status) && !staffOk()) throw fail('too_late');
-      j.status = 'cancelled'; j.camera = false; j.updates.push({ id: uid('n'), at: nowIso(), kind: 'status', status: 'cancelled' });
+      j.status = 'cancelled'; j.updates.push({ id: uid('n'), at: nowIso(), kind: 'status', status: 'cancelled' });
     }, { staffOnly: false });
   }
 
@@ -423,7 +417,7 @@
       const j = {
         id: nextId('J', 1000), userId: o.user || null, customer: o.customer, car: o.car, items, total: items.reduce((s, i) => s + i.price, 0), durationMin: dur,
         appointment: null, startFrom: now.toISOString(), status: o.status, createdAt: new Date(now - 86400000).toISOString(), receivedAt: null, startedAt: null,
-        etaAt: now.toISOString(), readyAt: null, deliveredAt: null, bay: o.bay || null, camera: !!o.camera, cameraConsent: !!o.camera, notes: '', payment: 'cash', updates: [], approvals: []
+        etaAt: now.toISOString(), readyAt: null, deliveredAt: null, bay: o.bay || null, notes: '', payment: 'cash', updates: [], approvals: []
       };
       let appt;
       if (o.apptOffsetDays !== undefined) { appt = new Date(now.getTime() + o.apptOffsetDays * 86400000); appt.setHours(o.apptHour, 0, 0, 0); } else { appt = new Date(anchor.getTime() - (o.doneMin || 0) * MIN); }
@@ -458,12 +452,12 @@
       return j;
     };
     const jobs = [
-      mkJob({ user: 'u-demo', customer: { name: 'Demo Customer', phone: '96599990001' }, car: car('toyota', 'Camry', 2022), ids: ['wash-detail', 'polish-hero'], status: 'in_progress', doneMin: 150, bay: 2, camera: true,
+      mkJob({ user: 'u-demo', customer: { name: 'Demo Customer', phone: '96599990001' }, car: car('toyota', 'Camry', 2022), ids: ['wash-detail', 'polish-hero'], status: 'in_progress', doneMin: 150, bay: 2,
         extra: [{ ago: 45, u: { kind: 'photo', text: 'Washing and decontamination done. Starting the polish.', photo: 'assets/categories/wash.jpg' } }],
         approvals: [{ title: 'Headlight restoration (both sides)', price: 18, extraMin: 45 }] }),
       mkJob({ user: 'u-demo', customer: { name: 'Demo Customer', phone: '96599990001' }, car: car('toyota', 'Land Cruiser', 2023), ids: ['ppf-front', 'glass-global'], status: 'booked', apptOffsetDays: 1, apptHour: 10 }),
-      mkJob({ customer: { name: 'Fahad', phone: '96599990002' }, car: car('bmw', 'M3', 2021), ids: ['thermal-a'], status: 'qc', bay: 1, camera: true }),
-      mkJob({ customer: { name: 'Mariam', phone: '96599990003' }, car: car('mercedes', 'G-Class', 2022), ids: ['ppf-half', 'wheels-protect'], status: 'in_progress', doneMin: 90, bay: 3, camera: true,
+      mkJob({ customer: { name: 'Fahad', phone: '96599990002' }, car: car('bmw', 'M3', 2021), ids: ['thermal-a'], status: 'qc', bay: 1 }),
+      mkJob({ customer: { name: 'Mariam', phone: '96599990003' }, car: car('mercedes', 'G-Class', 2022), ids: ['ppf-half', 'wheels-protect'], status: 'in_progress', doneMin: 90, bay: 3,
         extra: [{ ago: 20, u: { kind: 'note', text: 'Film is being cut and fitted to the bumper.' } }] }),
       mkJob({ customer: { name: 'Yousef', phone: '96599990004' }, car: car('mazda', 'CX-5', 2020), ids: ['oil-jp', 'mech-check'], status: 'received', bay: 4 }),
       mkJob({ customer: { name: 'Noura', phone: '96599990005' }, car: car('nissan', 'Patrol', 2021), ids: ['wash-nano'], status: 'ready' }),
@@ -510,7 +504,7 @@
       jobs.unshift({
         id: nextId('J', 1000), userId: null, customer: { name: r[0], phone: r[1] }, car: r[2], items, total: items.reduce((s, it) => s + it.price, 0), durationMin: dur,
         appointment: { date: r.date, time: `${String(h).padStart(2, '0')}:00` }, startFrom: appt.toISOString(), status: 'pending', createdAt: created, receivedAt: null, startedAt: null,
-        etaAt: HW.sched.addWork(appt, dur).toISOString(), readyAt: null, deliveredAt: null, bay: null, camera: false, cameraConsent: false,
+        etaAt: HW.sched.addWork(appt, dur).toISOString(), readyAt: null, deliveredAt: null, bay: null,
         notes: r[5], payment: r[4], paid: false, paidAt: null, internalNote: '', lang: 'ar', updates: [{ id: uid('n'), at: created, kind: 'status', status: 'pending' }], approvals: []
       });
       n++; if (i % 2) day++;
@@ -528,7 +522,7 @@
     ready: SEED_READY, normPhone, onChange: (f) => { listeners.add(f); return () => listeners.delete(f); },
     register, login, logout, me, saveCar, removeCar,
     staffOk, staffLogin, staffLogout, ownerOk, ownerLogin, ownerLogout, ownerInfo, changeOwner, listUsers, setPaid, issueReceipt, voidReceipt, listReceipts, getReceipt, getJobReceipt, setInternalNote, rescheduleJob, deleteJob, approveJob, declineJob, updateJob,
-    slots, createJob, listJobs, getJob, setStatus, adjustEta, assignBay, setCamera, setCameraConsent, addUpdate, requestApproval, decideApproval, cancelJob,
+    slots, createJob, listJobs, getJob, setStatus, adjustEta, assignBay, addUpdate, requestApproval, decideApproval, cancelJob,
     addLead, listLeads, setLeadStatus, seedDemo, resetDemo, wipeAll, remainingMin
   };
 })();

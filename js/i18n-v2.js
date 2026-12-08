@@ -110,7 +110,7 @@
     a_add: "إضافة",
     a_about_t: "نص من نحن",
     a_about_p: "يظهر في الصفحة الرئيسية تحت «من نحن». افصل الفقرات بسطر فارغ. اتركه فارغاً لعدم إظهار شيء.",
-    a_cam_p: "رابط البث لكل منطقة (https فقط). الفارغ = بث تجريبي.",
+    
     a_security: "الأمان",
     a_staff_pin: "رمز لوحة الورشة",
     a_owner_login: "دخول المالك",
@@ -169,14 +169,14 @@
     /* checkout */
     your_account: 'حسابك', appointment: 'الموعد', pick_date_first: 'اختر التاريخ أولاً', loading: 'جارٍ التحميل…', slot_full: 'ممتلئ',
     slot_hint: 'الأوقات الرمادية ممتلئة أو مضت.', save_car: 'احفظ سيارتي في حسابي', details: 'التفاصيل',
-    camera_consent: 'أسمح لي بمشاهدة سيارتي مباشرة أثناء العمل', camera_consent_sub: 'يمكنك إيقافها في أي وقت من صفحة المتابعة.',
+    
     u_h: 'س', u_min: 'د', today: 'اليوم', tomorrow: 'غداً', when: 'الوقت المفضل', friday: 'الجمعة',
     /* errors */
     err_generic: 'حدث خطأ، حاول مرة أخرى.', err_bad_details: 'تحقق من الاسم ورقم الهاتف.', err_weak_password: 'كلمة المرور قصيرة (6 أحرف على الأقل).',
     err_phone_exists: 'هذا الرقم مسجل مسبقاً. سجّل الدخول.', err_bad_login: 'رقم الهاتف أو كلمة المرور غير صحيحة.', err_not_logged_in: 'يرجى تسجيل الدخول أولاً.',
     err_empty: 'السلة فارغة.', err_no_car: 'اختر سيارتك أولاً.', err_slot_full: 'هذا الوقت امتلأ للتو، اختر وقتاً آخر.', err_not_found: 'غير موجود.',
     err_too_late: 'لا يمكن الإلغاء بعد وصول السيارة. اتصل بنا.', err_not_allowed: 'غير مسموح.', err_already_decided: 'تم الرد على هذا الطلب مسبقاً.',
-    err_staff_only: 'للموظفين فقط.', err_bad_pin: 'الرمز غير صحيح.', err_no_consent: 'العميل لم يسمح بالمشاهدة.',
+    err_staff_only: 'للموظفين فقط.', err_bad_pin: 'الرمز غير صحيح.', 
     err_storage_full: 'مساحة التخزين ممتلئة (صور كثيرة). امسح البيانات التجريبية.',
     /* job tracker */
     job_title: 'متابعة السيارة', job_none: 'لم نجد هذا الحجز. سجّل الدخول بالحساب الذي حجزت به.',
@@ -193,25 +193,25 @@
     msg_cancelled: 'تم إلغاء هذا الحجز.',
     feed_status: 'تغيّرت الحالة', feed_eta: 'تم تعديل وقت الجاهزية', feed_approval: 'عمل إضافي مقترح', approved: 'تمت الموافقة', declined: 'تم الرفض',
     approval_t: 'نحتاج موافقتك', extra_cost: 'التكلفة الإضافية', extra_time: 'وقت إضافي', approve: 'موافقة', decline: 'رفض',
-    cam_title: 'شاهد سيارتك', cam_allow: 'السماح بالمشاهدة', cam_privacy: 'هذه الصورة تظهر لك أنت فقط، وتتوفر أثناء وجود سيارتك في المركز.',
-    cam_off: 'المشاهدة مغلقة. فعّل «السماح بالمشاهدة» لتشاهد سيارتك أثناء العمل.', cam_wait_bay: 'ستظهر الكاميرا عندما توضع سيارتك في مكان العمل.',
-    cam_later: 'تتوفر الكاميرا بعد وصول سيارتك.', live: 'مباشر', bay: 'مكان العمل', demo_feed: 'عرض تجريبي', cam_err: 'تعذر تحميل البث', cam_bad_url: 'رابط الكاميرا غير صالح',
+    
+    
+    bay: 'مكان العمل', 
     updates: 'آخر المستجدات', no_updates: 'لا توجد مستجدات بعد.', add_calendar: 'أضف الموعد إلى التقويم', cancel_booking: 'إلغاء الحجز',
     cancel_confirm: 'هل تريد إلغاء الحجز؟', wa_job: 'بخصوص الحجز',
     /* staff */
     staff_title: 'لوحة الورشة', staff_pin_p: 'أدخل رمز لوحة الورشة للمتابعة.', pin: 'الرمز', enter: 'دخول', demo_pin_hint: 'الرمز التجريبي: 1234',
     free: 'متاح', awaiting: 'بانتظار الرد', notify_wa: 'إشعار العميل عبر واتساب', manage: 'إدارة', no_consent: 'العميل لم يسمح بالمشاهدة',
-    cam_hide: 'إخفاء الكاميرا', cam_show: 'إظهار الكاميرا للعميل', adjust_eta: 'تعديل وقت الجاهزية', post_update: 'نشر تحديث للعميل',
+    adjust_eta: 'تعديل وقت الجاهزية', post_update: 'نشر تحديث للعميل',
     update_ph: 'اكتب ملاحظة للعميل…', ask_approval: 'طلب موافقة على عمل إضافي', approval_ph: 'مثال: تلميع الكشافات', price_kd: 'السعر د.ك', extra_min_ph: 'دقائق إضافية',
     customer_view: 'عرض العميل', stat_active: 'قيد التنفيذ', stat_ready: 'جاهزة للاستلام', stat_today: 'مواعيد اليوم', stat_leads: 'استفسارات جديدة',
     empty_col: 'لا شيء هنا', hide: 'إخفاء', show: 'إظهار', no_leads: 'لا توجد استفسارات من المساعد بعد.', mark_done: 'تمت المعالجة', reopen: 'إعادة فتح', new: 'جديد',
-    tab_board: 'اللوحة', tab_leads: 'الاستفسارات', tab_pricing: 'الأسعار', tab_settings: 'الأدوات',
+    tab_board: 'اللوحة', tab_leads: 'الاستفسارات', tab_pricing: 'الأسعار', 
     btn_arrived: 'وصلت السيارة', btn_start: 'بدء العمل', btn_qc: 'إلى فحص الجودة', btn_ready: 'جاهزة', btn_delivered: 'تم التسليم',
     pr_mult: 'معاملات الأسعار حسب حجم السيارة',
     pr_mult_p: 'سعر الكتالوج هو سعر الفئة S. الفئات الأخرى = السعر × (1 + (المعامل − 1) × حساسية الخدمة). هذه الأرقام افتراضية، عدّلها حسب أسعارك الحقيقية.',
     pr_over: 'أسعار ثابتة لكل خدمة وفئة', pr_over_p: 'اترك الخانة فارغة لاستخدام المعادلة (الرقم الباهت). اكتب سعراً ليحل محلها.',
     save: 'حفظ', saved: 'تم الحفظ', pr_reset: 'إعادة للمعادلة', pr_reset_confirm: 'حذف كل الأسعار المعدلة؟',
-    tools: 'أدوات', bays: 'عدد أماكن العمل', hours: 'الدوام', cameras: 'الكاميرات', set_edit: 'لتعديل هذه الإعدادات افتح الملف js/config.js.',
+    tools: 'أدوات', bays: 'عدد أماكن العمل', hours: 'الدوام', 
     walk_in: 'عميل بدون موعد', export: 'تصدير البيانات', demo_tools: 'بيانات تجريبية',
     demo_tools_p: 'التطبيق مملوء ببيانات تجريبية للتجربة. امسحها قبل الاستخدام الفعلي.', reset_demo: 'إعادة البيانات التجريبية',
     reset_confirm: 'سيتم استبدال كل البيانات الحالية ببيانات تجريبية. متابعة؟', wipe: 'مسح كل البيانات', wipe_confirm: 'سيتم حذف كل الحسابات والحجوزات ولا يمكن التراجع. متابعة؟',
@@ -229,11 +229,12 @@
     chat_human: 'تفضل بالتواصل معنا مباشرة:', chat_dont_get: 'لم أفهم تماماً. يمكنك البدء من جديد أو الاتصال بنا.',
     /* home */
     home_quote_t: 'اعرف سعر خدمتك لسيارتك في ثوانٍ', home_quote_p: 'اختر الماركة والموديل، فنعرض لك السعر الدقيق والمدة لكل خدمة.',
+    home_tick1: 'السعر الدقيق لسيارتك', home_tick2: 'المدة المتوقعة لكل خدمة', home_tick3: 'احجز وقتك بدون اتصال', scroll_progress: 'تقدم الصفحة',
     feat_t: 'المركز في جيبك', feat_track_t: 'تابع سيارتك لحظة بلحظة', feat_track_p: 'شريط تقدم ووقت متبقٍ وصور من الفريق، دون الحاجة للاتصال.',
-    feat_cam_t: 'شاهد سيارتك أثناء العمل', feat_cam_p: 'كاميرا مباشرة لمكان سيارتك، تراها أنت فقط.',
+    
     feat_ok_t: 'وافق على الإضافات من هاتفك', feat_ok_p: 'إن احتاجت سيارتك لعمل إضافي نرسل لك السعر والمدة لتوافق بضغطة.',
     how1_t: 'اختر سيارتك', how1_p: 'الماركة والموديل لنعرض لك السعر الدقيق.', how2_t: 'اختر الخدمات', how2_p: 'اطلع على السعر والمدة لكل خدمة.',
-    how3_t: 'احجز موعدك', how3_p: 'اختر وقتاً متاحاً وسجّل بحسابك.', how4_t: 'تابع سيارتك', how4_p: 'التقدم والصور والكاميرا من هاتفك.'
+    how3_t: 'احجز موعدك', how3_p: 'اختر وقتاً متاحاً وسجّل بحسابك.', how4_t: 'تابع سيارتك', how4_p: 'التقدم والصور من هاتفك.'
   });
   Object.assign(I.en, {
     a_walkin: "Walk-in booking",
@@ -343,7 +344,7 @@
     a_add: "Add",
     a_about_t: "About us text",
     a_about_p: "Shown on the home page under “About us”. Separate paragraphs with a blank line. Leave empty to show nothing.",
-    a_cam_p: "Stream link per bay (https only). Empty = demo feed.",
+    
     a_security: "Security",
     a_staff_pin: "Workshop board PIN",
     a_owner_login: "Owner login",
@@ -397,13 +398,13 @@
     book_these: 'Book these services', send_quote_wa: 'Send quote on WhatsApp', wa_quote_hello: 'Hello, I would like this quote:', details_link: 'Service details',
     your_account: 'Your account', appointment: 'Appointment', pick_date_first: 'Pick a date first', loading: 'Loading…', slot_full: 'Full',
     slot_hint: 'Greyed-out times are full or already past.', save_car: 'Save this car to my account', details: 'Details',
-    camera_consent: 'Let me watch my car live while it is being worked on', camera_consent_sub: 'You can switch it off any time on the tracking page.',
+    
     u_h: 'h', u_min: 'min', today: 'Today', tomorrow: 'Tomorrow', when: 'Preferred time', friday: 'Fri',
     err_generic: 'Something went wrong. Please try again.', err_bad_details: 'Check the name and phone number.', err_weak_password: 'Password is too short (6 characters minimum).',
     err_phone_exists: 'This number is already registered. Please sign in.', err_bad_login: 'Wrong phone number or password.', err_not_logged_in: 'Please sign in first.',
     err_empty: 'Your cart is empty.', err_no_car: 'Choose your car first.', err_slot_full: 'That time was just taken. Please pick another.', err_not_found: 'Not found.',
     err_too_late: 'This can no longer be cancelled online because the car has arrived. Please call us.', err_not_allowed: 'Not allowed.', err_already_decided: 'This request was already answered.',
-    err_staff_only: 'Staff only.', err_bad_pin: 'Wrong PIN.', err_no_consent: 'The customer has not allowed viewing.',
+    err_staff_only: 'Staff only.', err_bad_pin: 'Wrong PIN.', 
     err_storage_full: 'Storage is full (too many photos). Clear the demo data.',
     job_title: 'Car tracker', job_none: 'We could not find this booking. Sign in with the account you booked with.',
     booked_ok: 'Your booking is confirmed!', booked_ok_p: 'You can follow your car on this page at any time.',
@@ -419,24 +420,24 @@
     msg_cancelled: 'This booking was cancelled.',
     feed_status: 'Status changed', feed_eta: 'Ready-by time updated', feed_approval: 'Extra work suggested', approved: 'Approved', declined: 'Declined',
     approval_t: 'We need your approval', extra_cost: 'Extra cost', extra_time: 'Extra time', approve: 'Approve', decline: 'Decline',
-    cam_title: 'Watch your car', cam_allow: 'Allow viewing', cam_privacy: 'Only you can see this view, and only while your car is in the workshop.',
-    cam_off: 'Viewing is off. Switch on “Allow viewing” to watch your car while it is worked on.', cam_wait_bay: 'The camera appears once your car is in its bay.',
-    cam_later: 'The camera is available after your car arrives.', live: 'LIVE', bay: 'Bay', demo_feed: 'DEMO', cam_err: 'Could not load the stream', cam_bad_url: 'Camera link is not valid',
+    
+    
+    bay: 'Bay', 
     updates: 'Updates', no_updates: 'No updates yet.', add_calendar: 'Add to calendar', cancel_booking: 'Cancel booking',
     cancel_confirm: 'Cancel this booking?', wa_job: 'About booking',
     staff_title: 'Workshop board', staff_pin_p: 'Enter the workshop PIN to continue.', pin: 'PIN', enter: 'Enter', demo_pin_hint: 'Demo PIN: 1234',
     free: 'Free', awaiting: 'Awaiting reply', notify_wa: 'Notify customer on WhatsApp', manage: 'Manage', no_consent: 'Customer has not allowed viewing',
-    cam_hide: 'Hide camera', cam_show: 'Show camera to customer', adjust_eta: 'Adjust ready-by time', post_update: 'Post an update',
+    adjust_eta: 'Adjust ready-by time', post_update: 'Post an update',
     update_ph: 'Write a note for the customer…', ask_approval: 'Request approval for extra work', approval_ph: 'e.g. Headlight restoration', price_kd: 'Price KD', extra_min_ph: 'Extra minutes',
     customer_view: 'Customer view', stat_active: 'Active jobs', stat_ready: 'Ready for pickup', stat_today: "Today's bookings", stat_leads: 'New inquiries',
     empty_col: 'Nothing here', hide: 'Hide', show: 'Show', no_leads: 'No assistant inquiries yet.', mark_done: 'Mark handled', reopen: 'Reopen', new: 'New',
-    tab_board: 'Board', tab_leads: 'Inquiries', tab_pricing: 'Pricing', tab_settings: 'Tools',
+    tab_board: 'Board', tab_leads: 'Inquiries', tab_pricing: 'Pricing', 
     btn_arrived: 'Car arrived', btn_start: 'Start work', btn_qc: 'Send to QC', btn_ready: 'Mark ready', btn_delivered: 'Delivered',
     pr_mult: 'Price multipliers by car class',
     pr_mult_p: 'Catalog price = class S. Other classes = price × (1 + (multiplier − 1) × service sensitivity). These numbers are placeholders – set your real ones.',
     pr_over: 'Fixed price per service and class', pr_over_p: 'Leave blank to use the formula (the faint number). Type a price to override it.',
     save: 'Save', saved: 'Saved', pr_reset: 'Reset to formula', pr_reset_confirm: 'Clear all custom prices?',
-    tools: 'Tools', bays: 'Bays', hours: 'Hours', cameras: 'Cameras', set_edit: 'To change these settings edit the file js/config.js.',
+    tools: 'Tools', bays: 'Bays', hours: 'Hours', 
     walk_in: 'Walk-in customer', export: 'Export data', demo_tools: 'Demo data',
     demo_tools_p: 'The app is filled with example data for testing. Clear it before real use.', reset_demo: 'Reset demo data',
     reset_confirm: 'This replaces all current data with demo data. Continue?', wipe: 'Clear all data', wipe_confirm: 'This deletes all accounts and bookings and cannot be undone. Continue?',
@@ -452,11 +453,12 @@
     chat_hours: 'Opening hours', chat_where: 'Find us:', chat_price: 'Prices depend on your car. Get an instant price:', chat_status: 'To follow your car:',
     chat_human: 'Reach us directly:', chat_dont_get: "I didn't quite get that. You can start over or call us.",
     home_quote_t: 'Know the price for your car in seconds', home_quote_p: 'Choose the make and model and we show the exact price and time for every service.',
+    home_tick1: 'The exact price for your car', home_tick2: 'Expected time for each service', home_tick3: 'Book your slot without calling', scroll_progress: 'Page progress',
     feat_t: 'The garage in your pocket', feat_track_t: 'Follow your car live', feat_track_p: 'A progress bar, time left and photos from the team, with no phone call needed.',
-    feat_cam_t: 'Watch your car being worked on', feat_cam_p: 'A live camera on your car’s bay that only you can see.',
+    
     feat_ok_t: 'Approve extras from your phone', feat_ok_p: 'If your car needs extra work we send the price and time so you can approve in one tap.',
     how1_t: 'Pick your car', how1_p: 'Make and model, so we can show the exact price.', how2_t: 'Choose services', how2_p: 'See the price and time for each service.',
-    how3_t: 'Book your slot', how3_p: 'Pick a free time and sign in with your account.', how4_t: 'Follow your car', how4_p: 'Progress, photos and camera on your phone.'
+    how3_t: 'Book your slot', how3_p: 'Pick a free time and sign in with your account.', how4_t: 'Follow your car', how4_p: 'Progress and photos on your phone.'
   });
 
   /* Opening hours text always follows the hours set in config / the owner back office. */

@@ -13,7 +13,7 @@ trap 'kill $SRV 2>/dev/null' EXIT
 sleep 1
 export HW_BASE="http://localhost:$PORT/"
 FAIL=0
-for t in pages_smoke receipts admin_schedule catalog_home; do
+for t in pages_smoke receipts admin_schedule catalog_home v5; do
   echo "=== $t ==="
   OUT="$(python3 "$ROOT/tests/$t.py" 2>&1)"
   echo "$OUT" | grep -E "^FAIL |Traceback" || true

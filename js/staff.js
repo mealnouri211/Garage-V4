@@ -1,4 +1,4 @@
-/* Staff dashboard: jobs board, customer updates, approvals, leads, pricing, tools.
+/* Staff dashboard: jobs board, customer updates, approvals, leads, pricing.
    DEMO PIN gate only – see README-v2.md "Going live" for real staff accounts. */
 (() => {
   const HW = window.HW;
@@ -83,8 +83,7 @@
       <dl class="facts"><div><dt>${HW.t('customer')}</dt><dd>${esc(j.customer.name)} · <a dir="ltr" href="tel:+${j.customer.phone}">+${j.customer.phone}</a></dd></div>
         ${j.notes ? `<div><dt>${HW.t('f_notes')}</dt><dd>${esc(j.notes)}</dd></div>` : ''}</dl>
       <div class="sgroup"><label>${HW.t('bay')}</label>
-        <select data-act="bay"><option value="">–</option>${Array.from({ length: HW.CONFIG.bays }, (_, i) => `<option value="${i + 1}" ${j.bay === i + 1 ? 'selected' : ''}>${HW.t('bay')} ${i + 1}</option>`).join('')}</select>
-        <button class="btn btn--ghost" data-act="cam" ${j.cameraConsent ? '' : 'disabled'} title="${j.cameraConsent ? '' : HW.t('no_consent')}">${j.camera ? HW.t('cam_hide') : HW.t('cam_show')}</button></div>
+        <select data-act="bay"><option value="">–</option>${Array.from({ length: HW.CONFIG.bays }, (_, i) => `<option value="${i + 1}" ${j.bay === i + 1 ? 'selected' : ''}>${HW.t('bay')} ${i + 1}</option>`).join('')}</select></div>
       <div class="sgroup"><label>${HW.t('adjust_eta')}</label>
         <button class="btn btn--ghost" data-act="eta" data-d="-30">−30 ${HW.t('u_min')}</button><button class="btn btn--ghost" data-act="eta" data-d="30">+30 ${HW.t('u_min')}</button><button class="btn btn--ghost" data-act="eta" data-d="60">+1 ${HW.t('u_h')}</button><button class="btn btn--ghost" data-act="eta" data-d="240">+4 ${HW.t('u_h')}</button></div>
       <div class="sgroup sgroup--col"><label>${HW.t('post_update')}</label>
@@ -109,6 +108,7 @@
     const newLeads = S.leads.filter((l) => l.status === 'new').length;
     const sortBy = (a, b) => new Date(a.startFrom) - new Date(b.startFrom);
     return `
+      <div class="btn-row board-actions"><button class="btn btn--gold" data-act="walkin">+ ${HW.t('walk_in')}</button></div>
       <div class="stats">
         <div><b>${active.length}</b><small>${HW.t('stat_active')}</small></div>
         <div><b>${S.jobs.filter((j) => j.status === 'ready').length}</b><small>${HW.t('stat_ready')}</small></div>
@@ -150,17 +150,6 @@
         ${HW.PRODUCTS.filter((p) => p.type === 'service').map((p) => `<tr><td>${esc(HW.L(p.name))}</td>${HW.CLASSES.map((c) => { const f = HW.formulaPrice(p, c, mult), o = ov[`${p.id}|${c}`]; return `<td><input type="number" step="0.5" min="0" data-ov="${p.id}|${c}" placeholder="${f}" value="${typeof o === 'number' ? o : ''}" dir="ltr"></td>`; }).join('')}</tr>`).join('')}
       </tbody></table></div>
       <div class="btn-row"><button class="btn btn--gold" data-act="pr-save">${HW.t('save')}</button><button class="btn btn--ghost" data-act="pr-reset">${HW.t('pr_reset')}</button></div></div>`;
-  }
-
-  /* ---------- settings ---------- */
-  function settingsHtml() {
-    const C = HW.CONFIG;
-    return `<div class="panel"><h3>${HW.t('tools')}</h3>
-      <dl class="facts"><div><dt>${HW.t('bays')}</dt><dd>${C.bays}</dd></div>
-      <div><dt>${HW.t('hours')}</dt><dd dir="ltr">${C.workHours.start}:00–${C.workHours.end}:00 · ${HW.t('friday')} ${C.workHours.fridayStart}:00</dd></div>
-      <div><dt>${HW.t('cameras')}</dt><dd dir="ltr">${Object.entries(C.cameraStreams).map(([k, v]) => `${k}: ${v ? '✔' : 'demo'}`).join(' · ')}</dd></div></dl>
-      <p class="muted">${HW.t('set_edit')}</p>
-      <div class="btn-row"><button class="btn btn--ghost" data-act="walkin">${HW.t('walk_in')}</button></div></div>`;
   }
 
   /* ---------- walk-in ---------- */
@@ -211,11 +200,11 @@
   function paint() {
     const root = HW.$('#staffRoot');
     if (!HW.api.staffOk()) { gate(root); return; }
-    const tabs = [['board', 'tab_board'], ['leads', 'tab_leads'], ['pricing', 'tab_pricing'], ['settings', 'tab_settings']];
+    const tabs = [['board', 'tab_board'], ['leads', 'tab_leads'], ['pricing', 'tab_pricing']];
     root.innerHTML = `
       <div class="acct-head"><div><h2>${HW.t('staff_title')}</h2>${HW.CONFIG.demoMode ? `<span class="demo-pill">DEMO</span>` : ''}</div><div class="btn-row">${HW.api.ownerOk() ? `<button class="btn btn--gold" data-act="to-owner">${HW.t('a_title')}</button>` : ''}<button class="btn btn--ghost" data-act="logout">${HW.t('logout')}</button></div></div>
       <div class="tabs2">${tabs.map(([k, l]) => `<button class="${S.tab === k ? 'active' : ''}" data-tab="${k}">${HW.t(l)}${k === 'leads' && S.leads.some((x) => x.status === 'new') ? ' •' : ''}</button>`).join('')}</div>
-      ${S.tab === 'board' ? boardHtml() : S.tab === 'leads' ? leadsHtml() : S.tab === 'pricing' ? pricingHtml() : settingsHtml()}`;
+      ${S.tab === 'board' ? boardHtml() : S.tab === 'leads' ? leadsHtml() : pricingHtml()}`;
     HW.applyI18n();
   }
 
@@ -230,12 +219,11 @@
     if (kind === 'logout') { await HW.api.staffLogout(); paint(); return; }
     if (kind === 'next') {
       const to = NEXT[job.status][0];
-      await act(async () => { await HW.api.setStatus(id, to); if (to === 'received' && !job.bay) { const b = freeBay(); if (b) await HW.api.assignBay(id, b); } if (to === 'in_progress' && (job.cameraConsent)) await HW.api.setCamera(id, true); });
+      await act(async () => { await HW.api.setStatus(id, to); if (to === 'received' && !job.bay) { const b = freeBay(); if (b) await HW.api.assignBay(id, b); } });
       return;
     }
     if (kind === 'prev') { await act(() => HW.api.setStatus(id, PREV[job.status])); return; }
     if (kind === 'eta') { await act(() => HW.api.adjustEta(id, Number(a.dataset.d))); return; }
-    if (kind === 'cam') { await act(() => HW.api.setCamera(id, !job.camera)); return; }
     if (kind === 'cancel') { if (confirm(HW.t('cancel_confirm'))) await act(() => HW.api.cancelJob(id)); return; }
     if (kind === 'update') {
       const text = card.querySelector('.u-text').value.trim(), f = card.querySelector('.u-file').files[0];
